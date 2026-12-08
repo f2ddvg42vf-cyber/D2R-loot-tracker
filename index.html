@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 
 <html lang="en">
@@ -7,6 +5,7 @@
 <head>
 
 <meta charset="UTF-8">
+<meta name="theme-color" content="#141210">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -44,6 +43,36 @@ progress{width:100%;accent-color:#b99a60}
 
 input[type=checkbox]{accent-color:#b99a60}
 
+
+:root{color-scheme:dark;--gold:#dfbd80;--muted:#b7a58a;--line:#574632}
+body{background:radial-gradient(ellipse at 50% 0,#302118,#141210 32rem);min-height:100vh}
+header,main,footer{max-width:1120px;padding:18px 22px;margin:auto}
+header h1{font-size:clamp(2rem,7vw,3.8rem);margin:.3em 0;letter-spacing:-.03em}
+header{border-bottom:1px solid var(--line)}
+footer{color:var(--muted);font-size:.85rem}
+a{color:var(--gold)} p{line-height:1.55} button,select,input{min-height:44px;max-width:100%}
+textarea{background:#191511;color:inherit;border:1px solid var(--line);border-radius:8px;font:inherit;width:100%;padding:8px}
+button:hover,button[aria-current=page]{border-color:#d6aa59;background:#3e3022;color:#fff4db}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #edcb89;outline-offset:2px}
+section{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
+.card{min-width:0;box-shadow:0 6px 12px #100c0980;overflow-wrap:anywhere}
+.card h3{margin:.25rem 0 .65rem}
+.card h4{margin:.85rem 0 .25rem;color:var(--gold)}
+.card p{margin:.45rem 0}
+details{margin:.75rem 0}summary{cursor:pointer;color:var(--gold);padding:.4rem 0}
+.toolbar,.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 12px}
+.fields label,.toolbar label{display:grid;gap:4px;font-size:.9rem;color:var(--muted);min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.fields select,.toolbar select{min-width:0;width:100%}
+input[type=number]{width:90px}input[type=checkbox]{min-height:0;width:19px;height:19px;vertical-align:middle}
+output{display:block;color:#a7cf91;min-height:1.25rem}
+#notice:empty{display:none}
+.bad{color:#f3a899}.muted{color:var(--muted)} .wide{grid-column:1/-1}
+.slot{display:grid;grid-template-columns:minmax(5.5rem,1fr) minmax(0,1.35fr);gap:8px;padding:6px 0;border-bottom:1px solid #3b3024;align-items:center}
+.slot select{width:100%;padding-inline:6px} .metric{font-size:2rem;color:var(--gold);margin:0}
+.Unsigned,.Normal{color:#ddd}.Unique{color:#e1c384}.Set{color:#a7cf91}.Runeword{color:#e5ae74}.Rare{color:#f3d37e}.Magic{color:#afbbff}.Crafted{color:#ffb57d}.Charm{color:#dad1ea}
+.tag{font-size:.8rem;color:var(--muted)} .runeseq{font-weight:bold;letter-spacing:.04em}
+@media(max-width:520px){header,main,footer{padding:14px}nav button{font-size:.88rem;padding:8px}.toolbar label:has(input[type=search]){width:100%}}
 </style>
 
 </head>
@@ -62,286 +91,1094 @@ input[type=checkbox]{accent-color:#b99a60}
 
 <main id="main"></main>
 
+<footer>Unofficial fan tool · Diablo II: Resurrected · Patch 3.4</footer>
 <script>
-
-const runes="El Eld Tir Nef Eth Ith Tal Ral Ort Thul Amn Sol Shael Dol Hel Io Lum Ko Fal Lem Pul Um Mal Ist Gul Vex Ohm Lo Sur Ber Jah Cham Zod".split(" ");
-
-const words=[
-
-["Stealth","Tal Eth","2 socket body armor"],
-
-["Spirit","Tal Thul Ort Amn","4 socket sword or shield"],
-
-["Insight","Ral Tir Tal Sol","4 socket polearm, staff, bow or crossbow"],
-
-["Lore","Ort Sol","2 socket helm"],
-
-["Leaf","Tir Ral","2 socket staff"],
-
-["Rhyme","Shael Eth","2 socket shield"],
-
-["Smoke","Nef Lum","2 socket body armor"],
-
-["Ancient's Pledge","Ral Ort Tal","3 socket shield"],
-
-["Enigma","Jah Ith Ber","3 socket body armor"],
-
-["Infinity","Ber Mal Ber Ist","4 socket polearm or spear"],
-
-["Grief","Eth Tir Lo Mal Ral","5 socket sword or axe"],
-
-["Heart of the Oak","Ko Vex Pul Thul","4 socket staff or eligible mace"],
-
-["Call to Arms","Amn Ral Mal Ist Ohm","5 socket weapon"],
-
-["Mosaic","Mal Gul Amn","3 socket claw"],
-
-["Fortitude","El Sol Dol Lo","4 socket weapon or body armor"],
-
-["Dream","Io Jah Pul","3 socket helm or shield"],
-
-["Faith","Ohm Jah Lem Eld","4 socket missile weapon"],
-
-["Phoenix","Vex Vex Lo Jah","4 socket weapon or shield"],
-
-["Beast","Ber Tir Um Mal Lum","5 socket axe, scepter or hammer"],
-
-["Treachery","Shael Thul Lem","3 socket body armor"],
-
-["Obedience","Hel Ko Thul Eth Fal","5 socket polearm or spear"],
-
-["Death","Hel El Vex Ort Gul","5 socket sword or axe"],
-
-["Chains of Honor","Dol Um Ber Ist","4 socket body armor"],
-
-["Crescent Moon","Shael Um Tir","3 socket axe, sword or polearm"],
-
-["Flickering Flame","Nef Pul Vex","3 socket helm"],
-
-["Hustle","Shael Ko Eld","3 socket weapon or body armor"],
-
-["Bulwark","Shael Io Sol","3 socket helm"],
-
-["Metamorphosis","Io Cham Fal","3 socket helm"]
-
+// Recipe and numeric property data for game build 3.4.95032. See Sources in the app.
+const RUNWORD_DATA = [
+["Ancients' Pledge",21,"Shields","Ral Ort Tal","Patch 1.09",["+50% Enhanced Defense","Cold Resist +43%","Lightning Resist +48%","Fire Resist +48%","Poison Resist +48%","+10% Damage Taken Goes To Mana"]],
+["Authority",29,"Body Armor","Hel Shael Ral","Reign of the Warlock",["2% Chance to cast level 10 Psychic Ward when struck","10% Chance to cast level 15 Miasma Chain on striking","+2 to Warlock Skills","+20% Faster Hit Recovery","+40-60% Enhanced Damage","Fire Resist +30%","Requirements -15%"]],
+["Beast",63,"Axes, Scepters, Hammers","Ber Tir Um Mal Lum","Patch 1.10",["Level 9 Fanaticism Aura When Equipped","+40% Increased Attack Speed","+240-270% Enhanced Damage","+20% Chance of Crushing Blow","+25% Chance of Open Wounds","+3 to Werebear","+3 to Lycanthropy","Prevent Monster Heal","+25-40 to Strength","+10 to Energy","+2 to Mana after each Kill","Level 13 Summon Grizzly (5/5 Charges)"]],
+["Black",35,"Clubs, Hammers, Maces","Thul Io Nef","Patch 1.09",["+15% Increased Attack Speed","+120% Enhanced Damage","+200 to Attack Rating","Adds 3-14 cold damage","+40% Chance of Crushing Blow","Knockback","+10 to Vitality","Magic Damage Reduced by 2","Level 4 Corpse Explosion (12/12 Charges)"]],
+["Bone",47,"Body Armor","Sol Um Um","Patch 1.11",["15% Chance to cast level 10 Bone Spear on striking","15% Chance to cast level 10 Bone Armor when struck","+2 to Necromancer Skill Levels","+100-150 to Mana","All Resistances +30","Damage Reduced by 7"]],
+["Bramble",61,"Body Armor","Ral Ohm Sur Eth","Patch 1.10",["Level 15-21 Thorns Aura When Equipped","+50% Faster Hit Recovery","+25-50% to Poison Skill Damage","+300 Defense","Increase Maximum Mana 5%","Regenerate Mana 15%","+5% to Maximum Cold Resist","Fire Resist +30%","Poison Resist +100%","+13 Life after each Kill","Level 13 Spirit of Barbs (33/33 Charges)"]],
+["Brand",65,"Missile Weapons","Jah Lo Mal Gul","Patch 1.10 · was Ladder-only",["100% Chance to cast level 18 Bone Spear on striking","35% Chance to cast level 14 Amplify Damage when struck","Fires Explosive Arrows or Bolts","+260-340% Enhanced Damage","Ignore Target's Defense","20% Bonus to Attack Rating","+280-330% Damage to Demons","+20% Deadly Strike","Prevent Monster Heal","Knockback"]],
+["Breath of the Dying",69,"Weapons","Vex Hel El Eld Zod Eth","Patch 1.10",["Indestructible","50% Chance to cast level 20 Poison Nova when you Kill an Enemy","+60% Increased Attack Speed","+350-400% Enhanced Damage","-25% Target Defense","+50 to Attack Rating","+200% Damage to Undead","+50 to Attack Rating against Undead","7% Mana stolen per hit","12-15% Life stolen per hit","Prevent Monster Heal","+30 to all Attributes","+1 to Light Radius","Requirements -20%"]],
+["Bulwark",35,"Helms","Shael Io Sol","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["+20% Faster Hit Recovery","4-6% Life stolen per hit","+75-100% Enhanced Defense","+10 to Vitality","Increase Maximum Life 5%","Replenish Life +30","Physical Damage Received Reduced by 10-15%","Damage Reduced by 7"]],
+["Call to Arms",57,"Weapons","Amn Ral Mal Ist Ohm","Patch 1.10",["+1 to All Skills","+40% Increased Attack Speed","+250-290% Enhanced Damage","Adds 5-30 fire damage","7% Life stolen per hit","+2-6 to Battle Command","+1-6 to Battle Orders","+1-4 to Battle Cry","Prevent Monster Heal","Replenish Life +12","30% Better Chance of Getting Magic Items"]],
+["Chains of Honor",63,"Body Armor","Dol Um Ber Ist","Patch 1.10",["+2 to All Skills","+200% Damage to Demons","+100% Damage to Undead","8% Life stolen per hit","+70% Enhanced Defense","+20 to Strength","Replenish Life +7","All Resistances +65","Physical Damage Received Reduced by 8%","25% Better Chance of Getting Magic Items"]],
+["Chaos",57,"Claws","Fal Ohm Um","Patch 1.10",["9% Chance to cast level 11 Frozen Orb on striking","11% Chance to cast level 9 Charged Bolt on striking","+35% Increased Attack Speed","+290-340% Enhanced Damage","Adds 216-471 magic damage","+25% Chance of Open Wounds","+1 to Whirlwind","+10 to Strength","+15 Life after each Demon Kill"]],
+["Coven",51,"Helms","Ist Ral Io","Reign of the Warlock",["5% Chance to cast level 10 Sigil: Lethargy when struck","+1 to All Skills","+20% Faster Cast Rate","+30-50% Enhanced Defense","+10 to Vitality","Fire Resist +30%","+1-5 Life after each Kill","26-40% Better Chance of Getting Magic Items"]],
+["Crescent Moon",47,"Axes, Swords, Polearms","Shael Um Tir","Patch 1.10",["7% Chance to cast level 13 Static Field on striking","10% Chance to cast level 17 Chain Lightning on striking","+20% Increased Attack Speed","+180-220% Enhanced Damage","Ignore Target's Defense","-35% to Enemy Lightning Resistance","+25% Chance of Open Wounds","+9-11 Magic Absorb","+2 to Mana after each Kill","Level 18 Summon Spirit Wolf (30/30 Charges)"]],
+["Cure",35,"Helms","Shael Io Tal","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["Level 1 Cleansing Aura When Equipped","+20% Faster Hit Recovery","+75-100% Enhanced Defense","+10 to Vitality","Increase Maximum Life 5%","Poison Resist +40-60%","Poison Length Reduced by 50%"]],
+["Death",55,"Swords, Axes","Hel El Vex Ort Gul","Patch 1.10 · was Ladder-only",["Indestructible","25% Chance to cast level 18 Glacial Spike on attack","100% Chance to cast level 44 Chain Lightning when you Die","+300-385% Enhanced Damage","20% Bonus to Attack Rating","+50 to Attack Rating","Adds 1-50 lightning damage","7% Mana stolen per hit","+50% Chance of Crushing Blow","+0-49% Deadly Strike (0.5 per Character Level)","+1 to Light Radius","Level 22 Blood Golem (15/15 Charges)","Requirements -20%"]],
+["Delirium",51,"Helms","Lem Ist Io","Patch 1.10",["11% Chance to cast level 18 Confuse on striking","14% Chance to cast level 13 Terror when struck","6% Chance to cast level 14 Mind Blast when struck","1% Chance to cast level 50 Delirium when struck","+2 to All Skills","+261 Defense","+10 to Vitality","50% Extra Gold from Monsters","25% Better Chance of Getting Magic Items","Level 17 Attract (60/60 Charges)"]],
+["Destruction",65,"Polearms, Swords","Vex Lo Ber Jah Ko","Patch 1.10 · was Ladder-only",["5% Chance to cast level 23 Molten Boulder on striking","100% Chance to cast level 45 Meteor when you Die","15% Chance to cast level 22 Nova on attack","23% Chance to cast level 12 Volcano on striking","+350% Enhanced Damage","Ignore Target's Defense","Adds 100-180 magic damage","7% Mana stolen per hit","+20% Chance of Crushing Blow","+20% Deadly Strike","Prevent Monster Heal","+10 to Dexterity"]],
+["Doom",67,"Axes, Polearms, Hammers","Hel Ohm Um Lo Cham","Patch 1.10",["5% Chance to cast level 18 Volcano on striking","Level 12 Holy Freeze Aura When Equipped","+2 to All Skills","+45% Increased Attack Speed","+330-370% Enhanced Damage","-40-60% to Enemy Cold Resistance","+20% Deadly Strike","+25% Chance of Open Wounds","Prevent Monster Heal","Freezes target +3","Requirements -20%"]],
+["Dragon",61,"Body Armor, Shields","Sur Lo Sol","Patch 1.10 · was Ladder-only",["12% Chance to cast level 15 Hydra on striking","20% Chance to cast level 18 Venom when struck","Level 14 Holy Fire Aura When Equipped","+360 Defense","+230 Defense vs. Missile","+3-5 to all Attributes","+0-37 to Strength (0.375 per Character Level)","Increase Maximum Mana 5%","+5% to Maximum Lightning Resist","Damage Reduced by 7"]],
+["Dream",65,"Helms, Shields","Io Jah Pul","Patch 1.10 · was Ladder-only",["10% Chance to cast level 15 Confuse when struck","Level 15 Holy Shock Aura When Equipped","+20-30% Faster Hit Recovery","+30% Enhanced Defense","+150-220 Defense","+10 to Vitality","Increase Maximum Life 5%","+0-61 to Mana (0.625 per Character Level)","All Resistances +5-20","12-25% Better Chance of Getting Magic Items"]],
+["Duress",47,"Body Armor","Shael Um Thul","Patch 1.10",["+40% Faster Hit Recovery","+10-20% Enhanced Damage","Adds 37-133 cold damage","+15% Chance of Crushing Blow","+33% Chance of Open Wounds","+150-200% Enhanced Defense","-20% Slower Stamina Drain","Cold Resist +45%","Lightning Resist +15%","Fire Resist +15%","Poison Resist +15%"]],
+["Edge",25,"Missile Weapons","Tir Tal Amn","Patch 1.10 · was Ladder-only",["Level 15 Thorns Aura When Equipped","+35% Increased Attack Speed","+320-380% Damage to Demons","+280% Damage to Undead","+75 poison damage over 5 seconds","7% Life stolen per hit","Prevent Monster Heal","+5-10 to all Attributes","+2 to Mana after each Kill","Reduces all Vendor Prices 15%"]],
+["Enigma",65,"Body Armor","Jah Ith Ber","Patch 1.10",["+2 to All Skills","+45% Faster Run/Walk","+1 to Teleport","+750-775 Defense","+0-74 to Strength (0.75 per Character Level)","Increase Maximum Life 5%","Physical Damage Received Reduced by 8%","+14 Life after each Kill","+15% Damage Taken Goes To Mana","1-99% Better Chance of Getting Magic Items (1 per Character Level)"]],
+["Enlightenment",45,"Body Armor","Pul Ral Sol","Patch 1.11",["5% Chance to cast level 15 Fire Ball on striking","5% Chance to cast level 15 Blaze when struck","+2 to Sorceress Skill Levels","+1 to Warmth","+30% Enhanced Defense","Fire Resist +30%","Damage Reduced by 7"]],
+["Eternity",63,"Melee Weapons, Missile Weapons","Amn Ber Ist Sol Sur","Patch 1.10",["Indestructible","+30% Increased Attack Speed","+300-390% Enhanced Damage","+9 to Minimum Damage","+3-297 to Maximum Damage (3 per Character Level)","7% Life stolen per hit","+20% Chance of Crushing Blow","+5 to Revive","Hit Blinds Target +1","Slows Target by 33%","Replenish Life +16","Regenerate Mana 16%","Cannot Be Frozen","30% Better Chance of Getting Magic Items"]],
+["Exile",57,"Paladin Shields","Vex Ohm Ist Dol","Patch 1.10",["15% Chance to cast level 5 Life Tap on striking","Level 13-16 Defiance Aura When Equipped","+2 to Offensive Auras (Paladin Only)","+30% Faster Block Rate","Freezes target +1","+220-260% Enhanced Defense","Replenish Life +7","+5% to Maximum Cold Resist","+5% to Maximum Fire Resist","25% Better Chance of Getting Magic Items","Repairs 1 durability in 4 seconds"]],
+["Faith",65,"Missile Weapons","Ohm Jah Lem Eld","Patch 1.10 · was Ladder-only",["Level 12-15 Fanaticism Aura When Equipped","+1-2 to All Skills","+330% Enhanced Damage","Ignore Target's Defense","300% Bonus to Attack Rating","+75% Damage to Undead","+50 to Attack Rating against Undead","+120 fire damage","All Resistances +15","10% Reanimate as: Returned","75% Extra Gold from Monsters"]],
+["Famine",65,"Axes, Hammers","Fal Ohm Ort Jah","Lord of Destruction",["+30% Increased Attack Speed","+320-370% Enhanced Damage","Ignore Target's Defense","Adds 180-200 magic damage","Adds 50-200 fire damage","Adds 51-250 lightning damage","Adds 50-200 cold damage","12% Life stolen per hit","Prevent Monster Heal","+10 to Strength"]],
+["Flickering Flame",55,"Helms","Nef Pul Vex","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["Level 4-8 Resist Fire Aura When Equipped","+3 to Fire Skills","-10-15% to Enemy Fire Resistance","+30% Enhanced Defense","+30 Defense vs. Missile","+50-75 to Mana","+5% to Maximum Fire Resist","Half Freeze Duration","Poison Length Reduced by 50%"]],
+["Fortitude",59,"Weapons, Body Armor","El Sol Dol Lo","Patch 1.10 · was Ladder-only",["20% Chance to cast level 15 Chilling Armor when struck","+25% Faster Cast Rate","+300% Enhanced Damage","+9 to Minimum Damage","+50 to Attack Rating","+20% Deadly Strike","Hit Causes Monster to Flee +25%","+200% Enhanced Defense","+1-148 to Life (1-1.5 per Character Level)","All Resistances +25-30","+12% Damage Taken Goes To Mana","+1 to Light Radius"]],
+["Fury",65,"Melee Weapons","Jah Gul Eth","Patch 1.09",["+40% Increased Attack Speed","+209% Enhanced Damage","Ignore Target's Defense","-25% Target Defense","20% Bonus to Attack Rating","6% Life stolen per hit","+33% Deadly Strike","+66% Chance of Open Wounds","Prevent Monster Heal","+5 to Frenzy (Barbarian Only)"]],
+["Gloom",47,"Body Armor","Fal Um Pul","Patch 1.10",["15% Chance to cast level 3 Dim Vision when struck","+10% Faster Hit Recovery","+200-260% Enhanced Defense","+10 to Strength","All Resistances +45","Half Freeze Duration","+5% Damage Taken Goes To Mana","-3 to Light Radius"]],
+["Grief",59,"Swords, Axes","Eth Tir Lo Mal Ral","Patch 1.10 · was Ladder-only",["35% Chance to cast level 15 Venom on striking","+30-40% Increased Attack Speed","Damage +340-400","Ignore Target's Defense","-25% Target Defense","+1-185% Damage to Demons (1.875 per Character Level)","Adds 5-30 fire damage","-20-25% to Enemy Poison Resistance","+20% Deadly Strike","Prevent Monster Heal","+10-15 Life after each Kill","+2 to Mana after each Kill"]],
+["Ground",35,"Helms","Shael Io Ort","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["+20% Faster Hit Recovery","+75-100% Enhanced Defense","+10 to Vitality","Increase Maximum Life 5%","Lightning Resist +40-60%","Lightning Absorb +10-15%"]],
+["Hand of Justice",67,"Weapons","Sur Cham Amn Lo","Patch 1.10",["100% Chance to cast level 36 Blaze when you Level-Up","100% Chance to cast level 48 Meteor when you Die","Level 16 Holy Fire Aura When Equipped","+33% Increased Attack Speed","+280-330% Enhanced Damage","Ignore Target's Defense","-20% to Enemy Fire Resistance","7% Life stolen per hit","+20% Deadly Strike","Hit Blinds Target +1","Freezes target +3"]],
+["Harmony",39,"Missile Weapons","Tir Ith Sol Ko","Patch 1.10 · was Ladder-only",["Level 10 Vigor Aura When Equipped","+200-275% Enhanced Damage","Adds 9-9 damage","Adds 55-160 fire damage","Adds 55-160 lightning damage","Adds 55-160 cold damage","+2-6 to Valkyrie","+10 to Dexterity","Regenerate Mana 20%","+2 to Mana after each Kill","+2 to Light Radius","Level 20 Revive (25/25 Charges)"]],
+["Heart of the Oak",55,"Staves, Maces","Ko Vex Pul Thul","Patch 1.10",["+3 to All Skills","+40% Faster Cast Rate","+75% Damage to Demons","+100 to Attack Rating against Demons","Adds 3-14 cold damage","7% Mana stolen per hit","+10 to Dexterity","Replenish Life +20","Increase Maximum Mana 15%","All Resistances +30-40","Level 4 Oak Sage (25/25 Charges)","Level 14 Raven (60/60 Charges)"]],
+["Hearth",35,"Helms","Shael Io Thul","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["+20% Faster Hit Recovery","+75-100% Enhanced Defense","+10 to Vitality","Increase Maximum Life 5%","Cold Resist +40-60%","Cold Absorb +10-15%","Cannot Be Frozen"]],
+["Holy Thunder",24,"Scepters","Eth Ral Ort Tal","Patch 1.09",["+60% Enhanced Damage","+10 to Maximum Damage","-25% Target Defense","Adds 5-30 fire damage","Adds 21-110 lightning damage","+75 poison damage over 5 seconds","+3 to Holy Shock (Paladin Only)","+5% to Maximum Lightning Resist","Lightning Resist +60%","Level 7 Chain Lightning (60/60 Charges)"]],
+["Honor",27,"Melee Weapons","Amn El Ith Tir Sol","Patch 1.09",["+1 to All Skills","+160% Enhanced Damage","Adds 9-9 damage","+250 to Attack Rating","7% Life stolen per hit","+25% Deadly Strike","+10 to Strength","Replenish Life +10","+2 to Mana after each Kill","+1 to Light Radius"]],
+["Hysteria",39,"Body Armor","Shael Ko Eld","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["+65% Faster Run/Walk","+40% Increased Attack Speed","+20% Faster Hit Recovery","+6 to Evade","+10 to Dexterity","50% Slower Stamina Drain","All Resistances +10"]],
+["Ice",65,"Missile Weapons","Amn Shael Jah Lo","Patch 1.10 · was Ladder-only",["25% Chance to cast level 22 Frost Nova on striking","100% Chance to cast level 40 Blizzard when you Level-Up","Level 18 Holy Freeze Aura When Equipped","+20% Increased Attack Speed","+140-210% Enhanced Damage","Ignore Target's Defense","+25-30% to Cold Skill Damage","-20% to Enemy Cold Resistance","7% Life stolen per hit","+20% Deadly Strike","3-309% Extra Gold from Monsters (3.125 per Character Level)"]],
+["Infinity",63,"Polearms, Spears","Ber Mal Ber Ist","Patch 1.10 · was Ladder-only",["50% Chance to cast level 20 Chain Lightning when you Kill an Enemy","Level 12 Conviction Aura When Equipped","+35% Faster Run/Walk","+255-325% Enhanced Damage","-45-55% to Enemy Lightning Resistance","+40% Chance of Crushing Blow","Prevent Monster Heal","+0-49 to Vitality (0.5 per Character Level)","30% Better Chance of Getting Magic Items","Level 21 Cyclone Armor (30/30 Charges)"]],
+["Insight",27,"Polearms, Staves, Missile Weapons","Ral Tir Tal Sol","Patch 1.10 · was Ladder-only",["Level 12-17 Meditation Aura When Equipped","+35% Faster Cast Rate","+200-260% Enhanced Damage","+9 to Minimum Damage","180-250% Bonus to Attack Rating","Adds 5-30 fire damage","+75 poison damage over 5 seconds","+1-6 to Critical Strike","+5 to all Attributes","+2 to Mana after each Kill","23% Better Chance of Getting Magic Items"]],
+["King's Grace",25,"Swords, Scepters","Amn Ral Thul","Patch 1.09",["+100% Enhanced Damage","+150 to Attack Rating","+100% Damage to Demons","+100 to Attack Rating against Demons","+50% Damage to Undead","+100 to Attack Rating against Undead","Adds 5-30 fire damage","Adds 3-14 cold damage","7% Life stolen per hit"]],
+["Kingslayer",53,"Swords, Axes","Mal Um Gul Fal","Patch 1.10",["+30% Increased Attack Speed","+230-270% Enhanced Damage","-25% Target Defense","20% Bonus to Attack Rating","+33% Chance of Crushing Blow","+50% Chance of Open Wounds","+1 to Vengeance","Prevent Monster Heal","+10 to Strength","40% Extra Gold from Monsters"]],
+["Last Wish",65,"Swords, Hammers, Axes","Jah Mal Jah Sur Jah Ber","Patch 1.10 · was Ladder-only",["20% Chance to cast level 20 Charged Bolt on attack","10% Chance to cast level 18 Life Tap on striking","6% Chance to cast level 11 Fade when struck","Level 17 Might Aura When Equipped","+330-375% Enhanced Damage","Ignore Target's Defense","+60-70% Chance of Crushing Blow","Prevent Monster Heal","Hit Blinds Target +1","0-49% Better Chance of Getting Magic Items (0.5 per Character Level)"]],
+["Lawbringer",43,"Swords, Hammers, Scepters","Amn Lem Ko","Patch 1.10 · was Ladder-only",["20% Chance to cast level 15 Decrepify on striking","Level 16-18 Sanctuary Aura When Equipped","-50% Target Defense","Adds 150-210 fire damage","Adds 130-180 cold damage","7% Life stolen per hit","Slain Monsters Rest in Peace","+200-250 Defense vs. Missile","+10 to Dexterity","75% Extra Gold from Monsters"]],
+["Leaf",19,"Staves","Tir Ral","Patch 1.09",["+3 to Fire Skills","Adds 5-30 fire damage","+3 to Inferno (Sorceress Only)","+3 to Fire Bolt (Sorceress Only)","+3 to Warmth (Sorceress Only)","+2-198 Defense (2 per Character Level)","Cold Resist +33%","+2 to Mana after each Kill"]],
+["Lionheart",41,"Body Armor","Hel Lum Fal","Patch 1.09",["+20% Enhanced Damage","+25 to Strength","+15 to Dexterity","+20 to Vitality","+10 to Energy","+50 to Life","All Resistances +30","Requirements -15%"]],
+["Lore",27,"Helms","Ort Sol","Patch 1.09",["+1 to All Skills","+10 to Energy","Lightning Resist +30%","Damage Reduced by 7","+2 to Mana after each Kill","+2 to Light Radius"]],
+["Malice",15,"Melee Weapons","Ith El Eth","Patch 1.09",["+33% Enhanced Damage","+9 to Maximum Damage","-25% Target Defense","+50 to Attack Rating","+100% Chance of Open Wounds","Prevent Monster Heal","-100 to Monster Defense Per Hit","Drain Life 5","+0 to Light Radius"]],
+["Mania",39,"Weapons","Shael Ko Eld","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["5% Chance to cast level 1 Burst of Speed on striking","Level 1 Fanaticism Aura When Equipped","+30% Increased Attack Speed","+180-200% Enhanced Damage","+75% Damage to Undead","+50 to Attack Rating against Undead","+10 to Dexterity"]],
+["Melody",39,"Missile Weapons","Shael Ko Nef","Patch 1.09",["+3 to Bow and Crossbow Skills (Amazon Only)","+20% Increased Attack Speed","+50% Enhanced Damage","+300% Damage to Undead","+3 to Critical Strike (Amazon Only)","+3 to Dodge (Amazon Only)","+3 to Slow Missiles (Amazon Only)","Knockback","+10 to Dexterity"]],
+["Memory",37,"Staves","Lum Io Sol Eth","Patch 1.09",["+3 to Sorceress Skill Levels","+33% Faster Cast Rate","+9 to Minimum Damage","-25% Target Defense","+3 to Energy Shield (Sorceress Only)","+2 to Static Field (Sorceress Only)","+50% Enhanced Defense","+10 to Vitality","+10 to Energy","Increase Maximum Mana 20%","Magic Damage Reduced by 7"]],
+["Metamorphosis",67,"Helms","Io Cham Fal","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["100% Chance to cast level 1 Mark of the Bear on striking","100% Chance to cast level 1 Mark of the Wolf on striking","+5 to Shape Shifting Skills (Druid Only)","+25% Chance of Crushing Blow","+50-80% Enhanced Defense","+10 to Strength","+10 to Vitality","All Resistances +10","Cannot Be Frozen"]],
+["Mist",67,"Missile Weapons","Cham Shael Gul Thul Ith","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["Level 8-12 Concentration Aura When Equipped","+3 to All Skills","+20% Increased Attack Speed","+100% Piercing Attack","+325-375% Enhanced Damage","+9 to Maximum Damage","20% Bonus to Attack Rating","Adds 3-14 cold damage","Freezes target +3","+24 to Vitality","All Resistances +40"]],
+["Mosaic",53,"Claws","Mal Gul Amn","D2R Ladder Season 2 · offline recipe",["+50% chance for finishing moves to not consume charges","+2 to Martial Arts (Assassin Only)","+20% Increased Attack Speed","+200-250% Enhanced Damage","20% Bonus to Attack Rating","+8-15% to Fire Skill Damage","+8-15% to Cold Skill Damage","+8-15% to Lightning Skill Damage","7% Life stolen per hit","Prevent Monster Heal"]],
+["Myth",25,"Body Armor","Hel Amn Nef","Patch 1.11",["10% Chance to cast level 1 Taunt on striking","3% Chance to cast level 1 Howl when struck","+2 to Barbarian Skill Levels","+30 Defense vs. Missile","Replenish Life +10","Attacker Takes Damage of 14","Requirements -15%"]],
+["Nadir",13,"Helms","Nef Tir","Patch 1.09",["+50% Enhanced Defense","+10 Defense","+30 Defense vs. Missile","+5 to Strength","+2 to Mana after each Kill","-33% Extra Gold from Monsters","-3 to Light Radius","Level 13 Cloak of Shadows (9/9 Charges)"]],
+["Oath",49,"Swords, Axes, Maces","Shael Pul Mal Lum","Patch 1.10 · was Ladder-only",["Indestructible","30% Chance to cast level 20 Bone Spirit on striking","+50% Increased Attack Speed","+210-340% Enhanced Damage","+75% Damage to Demons","+100 to Attack Rating against Demons","Prevent Monster Heal","+10 to Energy","+10-15 Magic Absorb","Level 17 Iron Golem (14/14 Charges)","Level 16 Heart of Wolverine (20/20 Charges)"]],
+["Obedience",41,"Polearms, Spears","Hel Ko Thul Eth Fal","Patch 1.10 · was Ladder-only",["30% Chance to cast level 21 Enchant when you Kill an Enemy","+40% Faster Hit Recovery","+370% Enhanced Damage","-25% Target Defense","Adds 3-14 cold damage","-25% to Enemy Fire Resistance","+40% Chance of Crushing Blow","+200-300 Defense","+10 to Strength","+10 to Dexterity","All Resistances +20-30","Requirements -20%"]],
+["Obsession",69,"Staves","Zod Ist Lem Lum Io Nef","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["Indestructible","24% Chance to cast level 10 Weaken when struck","+4 to All Skills","+65% Faster Cast Rate","+60% Faster Hit Recovery","Knockback","+10 to Vitality","+10 to Energy","Increase Maximum Life 15-25%","Regenerate Mana 15-30%","All Resistances +60-70","75% Extra Gold from Monsters","30% Better Chance of Getting Magic Items"]],
+["Passion",43,"Weapons","Dol Ort Eld Lem","Patch 1.10",["+25% Increased Attack Speed","+160-210% Enhanced Damage","50-80% Bonus to Attack Rating","+75% Damage to Undead","+50 to Attack Rating against Undead","Adds 1-50 lightning damage","+1 to Zeal","+1 to Berserk","Hit Blinds Target +10","Hit Causes Monster to Flee +25%","75% Extra Gold from Monsters","Level 3 Heart of Wolverine (12/12 Charges)"]],
+["Pattern",23,"Claws","Tal Ort Thul","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["+30% Faster Block Rate","+40-80% Enhanced Damage","10% Bonus to Attack Rating","Adds 12-32 fire damage","Adds 1-50 lightning damage","Adds 3-14 cold damage","+75 poison damage over 5 seconds","+6 to Strength","+6 to Dexterity","All Resistances +15"]],
+["Peace",29,"Body Armor","Shael Thul Amn","Patch 1.11",["2% Chance to cast level 15 Valkyrie on striking","4% Chance to cast level 5 Slow Missiles when struck","+2 to Amazon Skill Levels","+20% Faster Hit Recovery","+2 to Critical Strike","Cold Resist +30%","Attacker Takes Damage of 14"]],
+["Phoenix",65,"Weapons, Shields","Vex Vex Lo Jah","Patch 1.10 · was Ladder-only",["40% Chance to cast level 22 Firestorm on striking","100% Chance to cast level 40 Blaze when you Level-Up","Level 10-15 Redemption Aura When Equipped","+350-400% Enhanced Damage","Ignore Target's Defense","14% Mana stolen per hit","-28% to Enemy Fire Resistance","+20% Deadly Strike","+350-400 Defense vs. Missile","+15-21 Fire Absorb"]],
+["Plague",67,"Swords, Daggers, Claws","Cham Shael Um","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["20% Chance to cast level 12 Lower Resist when struck","25% Chance to cast level 15 Poison Nova on striking","Level 13-17 Cleansing Aura When Equipped","+1-2 to All Skills","+20% Increased Attack Speed","+220-320% Enhanced Damage","-23% to Enemy Poison Resistance","+0-37% Deadly Strike (0.375 per Character Level)","+25% Chance of Open Wounds","Freezes target +3"]],
+["Pride",67,"Polearms, Spears","Cham Sur Io Lo","Patch 1.10 · was Ladder-only",["25% Chance to cast level 17 Fire Wall when struck","Level 16-20 Concentration Aura When Equipped","260-300% Bonus to Attack Rating","+1-99% Damage to Demons (1 per Character Level)","Adds 50-280 lightning damage","+20% Deadly Strike","Hit Blinds Target +1","Freezes target +3","+10 to Vitality","Replenish Life +8","1-185% Extra Gold from Monsters (1.875 per Character Level)"]],
+["Principle",53,"Body Armor","Ral Gul Eld","Patch 1.11",["100% Chance to cast level 5 Holy Bolt on striking","+2 to Paladin Skill Levels","+50% Damage to Undead","+100-150 to Life","15% Slower Stamina Drain","+5% to Maximum Poison Resist","Fire Resist +30%"]],
+["Prudence",49,"Body Armor","Mal Tir","Patch 1.10",["+25% Faster Hit Recovery","+140-170% Enhanced Defense","All Resistances +25-35","Damage Reduced by 3","Magic Damage Reduced by 17","+2 to Mana after each Kill","+1 to Light Radius","Repairs 1 durability in 4 seconds"]],
+["Radiance",27,"Helms","Nef Sol Ith","Patch 1.09",["+75% Enhanced Defense","+30 Defense vs. Missile","+10 to Vitality","+10 to Energy","+33 to Mana","Damage Reduced by 7","Magic Damage Reduced by 3","+15% Damage Taken Goes To Mana","+5 to Light Radius"]],
+["Rain",49,"Body Armor","Ort Mal Ith","Patch 1.11",["5% Chance to cast level 15 Twister on striking","5% Chance to cast level 15 Cyclone Armor when struck","+2 to Druid Skill Levels","+100-150 to Mana","Lightning Resist +30%","Magic Damage Reduced by 7","+15% Damage Taken Goes To Mana"]],
+["Rhyme",29,"Shields","Shael Eth","Patch 1.09",["+40% Faster Block Rate","20% Increased Chance of Blocking","Regenerate Mana 15%","All Resistances +25","Cannot Be Frozen","50% Extra Gold from Monsters","25% Better Chance of Getting Magic Items"]],
+["Rift",53,"Polearms, Scepters","Hel Ko Lem Gul","Patch 1.10 · was Ladder-only",["20% Chance to cast level 16 Tornado on striking","16% Chance to cast level 21 Frozen Orb on attack","20% Bonus to Attack Rating","Adds 160-250 magic damage","Adds 60-180 fire damage","+5-10 to Strength","+15-20 to Dexterity","+5-10 to Vitality","+5-10 to Energy","+38% Damage Taken Goes To Mana","75% Extra Gold from Monsters","Level 15 Iron Maiden (40/40 Charges)","Requirements -20%"]],
+["Ritual",57,"Daggers","Amn Shael Ohm","Reign of the Warlock",["13% Chance to cast level 1 Sigil: Death when struck","+40% Increased Attack Speed","+250-320% Enhanced Damage","200-260% Bonus to Attack Rating","+150-250% Damage to Demons","7% Life stolen per hit","Slain Monsters Rest in Peace","+3-5 Life after each Kill"]],
+["Sanctuary",49,"Shields","Ko Ko Mal","Patch 1.10",["+20% Faster Hit Recovery","+20% Faster Block Rate","20% Increased Chance of Blocking","+130-160% Enhanced Defense","+250 Defense vs. Missile","+20 to Dexterity","All Resistances +50-70","Magic Damage Reduced by 7","Level 12 Slow Missiles (60/60 Charges)"]],
+["Silence",55,"Weapons","Dol Eld Hel Ist Tir Vex","Patch 1.09",["+2 to All Skills","+20% Increased Attack Speed","+20% Faster Hit Recovery","+200% Enhanced Damage","+75% Damage to Undead","+50 to Attack Rating against Undead","11% Mana stolen per hit","Hit Blinds Target +33","Hit Causes Monster to Flee +25%","All Resistances +75","+2 to Mana after each Kill","30% Better Chance of Getting Magic Items","Requirements -20%"]],
+["Smoke",37,"Body Armor","Nef Lum","Patch 1.09",["+20% Faster Hit Recovery","+75% Enhanced Defense","+280 Defense vs. Missile","+10 to Energy","All Resistances +50","-1 to Light Radius","Level 6 Weaken (18/18 Charges)"]],
+["Spirit",25,"Swords, Shields","Tal Thul Ort Amn","Patch 1.10 · was Ladder-only",["+2 to All Skills","+25-35% Faster Cast Rate","+55% Faster Hit Recovery","Adds 1-50 lightning damage","Adds 3-14 cold damage","+75 poison damage over 5 seconds","7% Life stolen per hit","+250 Defense vs. Missile","+22 to Vitality","+89-112 to Mana","+3-8 Magic Absorb"]],
+["Splendor",37,"Shields","Eth Lum","Patch 1.10",["+1 to All Skills","+10% Faster Cast Rate","+20% Faster Block Rate","+60-100% Enhanced Defense","+10 to Energy","Regenerate Mana 15%","50% Extra Gold from Monsters","20% Better Chance of Getting Magic Items","+3 to Light Radius"]],
+["Stealth",17,"Body Armor","Tal Eth","Patch 1.09",["+25% Faster Run/Walk","+25% Faster Cast Rate","+25% Faster Hit Recovery","+6 to Dexterity","Regenerate Mana 15%","+15 Maximum Stamina","Poison Resist +30%","Magic Damage Reduced by 3"]],
+["Steel",13,"Swords, Axes, Maces","Tir El","Patch 1.09",["+25% Increased Attack Speed","+20% Enhanced Damage","Adds 3-3 damage","+50 to Attack Rating","+50% Chance of Open Wounds","+2 to Mana after each Kill","+1 to Light Radius"]],
+["Stone",47,"Body Armor","Shael Um Pul Lum","Patch 1.10",["+60% Faster Hit Recovery","+250-290% Enhanced Defense","+300 Defense vs. Missile","+16 to Strength","+16 to Vitality","+10 to Energy","All Resistances +15","Level 16 Clay Golem (16/16 Charges)","Level 16 Molten Boulder (80/80 Charges)"]],
+["Strength",25,"Melee Weapons","Amn Tir","Patch 1.09",["+35% Enhanced Damage","7% Life stolen per hit","+25% Chance of Crushing Blow","+20 to Strength","+10 to Vitality","+2 to Mana after each Kill"]],
+["Temper",35,"Helms","Shael Io Ral","D2R Ladder Season 2 (Ladder-only online in seasons 3–14)",["+20% Faster Hit Recovery","+75-100% Enhanced Defense","+10 to Vitality","Increase Maximum Life 5%","Fire Resist +40-60%","Fire Absorb +10-15%"]],
+["Treachery",43,"Body Armor","Shael Thul Lem","Patch 1.11",["25% Chance to cast level 15 Venom on striking","5% Chance to cast level 15 Fade when struck","+2 to Assassin Skill Levels","+45% Increased Attack Speed","+20% Faster Hit Recovery","Cold Resist +30%","50% Extra Gold from Monsters"]],
+["Unbending Will",41,"Swords","Fal Io Ith Eld El Hel","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["18% Chance to cast level 18 Taunt on striking","+3 to Combat Skills (Barbarian Only)","+20-30% Increased Attack Speed","+300-350% Enhanced Damage","+9 to Maximum Damage","+50 to Attack Rating","+75% Damage to Undead","+50 to Attack Rating against Undead","8-10% Life stolen per hit","Prevent Monster Heal","+10 to Strength","+10 to Vitality","Damage Reduced by 8","+1 to Light Radius","Requirements -20%"]],
+["Venom",49,"Weapons","Tal Dol Mal","Patch 1.09",["Ignore Target's Defense","+213 poison damage over 7 seconds","+75 poison damage over 5 seconds","7% Mana stolen per hit","Prevent Monster Heal","Hit Causes Monster to Flee +25%","Level 15 Poison Explosion (27/27 Charges)","Level 13 Poison Nova (11/11 Charges)"]],
+["Vigilance",53,"Grimoires, Shields, Shrunken Heads, Auric Shields","Dol Gul","Reign of the Warlock",["5% Chance to cast level 10 Ring of Fire when struck","+10% Faster Run/Walk","+30% Faster Block Rate","+75-100% Enhanced Defense","+20-40 to Life","Replenish Life +7","+20-40 to Mana","+5% to Maximum Poison Resist","All Resistances +25-35"]],
+["Voice of Reason",43,"Swords, Maces","Lem Ko El Eld","Patch 1.10 · was Ladder-only",["18% Chance to cast level 20 Ice Blast on striking","15% Chance to cast level 13 Frozen Orb on striking","+50 to Attack Rating","+220-350% Damage to Demons","+355-375% Damage to Undead","+50 to Attack Rating against Undead","Adds 100-220 cold damage","-24% to Enemy Cold Resistance","+10 to Dexterity","Cannot Be Frozen","75% Extra Gold from Monsters","+1 to Light Radius"]],
+["Void",69,"Daggers","Thul Zod Ist","Reign of the Warlock",["Indestructible","+2 to All Skills","+40% Faster Cast Rate","Adds 3-14 cold damage","+10-15% to Magic Skill Damage","+1-3 to Abyss","+8-12 to all Attributes","30% Better Chance of Getting Magic Items","Level 4 Decrepify (35/35 Charges)"]],
+["Wealth",43,"Body Armor","Lem Ko Tir","Patch 1.09",["+10 to Dexterity","+2 to Mana after each Kill","300% Extra Gold from Monsters","100% Better Chance of Getting Magic Items"]],
+["White",35,"Wands","Dol Io","Patch 1.09",["+3 to Poison and Bone Skills (Necromancer Only)","+20% Faster Cast Rate","+3 to Bone Armor (Necromancer Only)","+2 to Bone Spear (Necromancer Only)","+4 to Skeleton Mastery (Necromancer Only)","Hit Causes Monster to Flee +25%","+10 to Vitality","+13 to Mana","Magic Damage Reduced by 4"]],
+["Wind",61,"Melee Weapons","Sur El","Patch 1.10",["10% Chance to cast level 9 Tornado on striking","+20% Faster Run/Walk","+40% Increased Attack Speed","+15% Faster Hit Recovery","+120-160% Enhanced Damage","-50% Target Defense","+50 to Attack Rating","Hit Blinds Target +1","+1 to Light Radius","Level 13 Twister (127/127 Charges)"]],
+["Wisdom",45,"Helms","Pul Ith Eld","D2R Ladder Season 2 (Ladder-only online in seasons 1–2)",["+33% Piercing Attack","15-25% Bonus to Attack Rating","4-8% Mana stolen per hit","+30% Enhanced Defense","+10 to Energy","15% Slower Stamina Drain","Cannot Be Frozen","+5 to Mana after each Kill","+15% Damage Taken Goes To Mana"]],
+["Wrath",63,"Missile Weapons","Pul Lum Ber Mal","Patch 1.10 · was Ladder-only",["5% Chance to cast level 10 Life Tap on striking","30% Chance to cast level 1 Decrepify on striking","+375% Damage to Demons","+100 to Attack Rating against Demons","+250-300% Damage to Undead","Adds 85-120 magic damage","Adds 41-240 lightning damage","+20% Chance of Crushing Blow","Prevent Monster Heal","+10 to Energy","Cannot Be Frozen"]],
+["Zephyr",21,"Missile Weapons","Ort Eth","Patch 1.09",["7% Chance to cast level 1 Twister when struck","+25% Faster Run/Walk","+25% Increased Attack Speed","+33% Enhanced Damage","-25% Target Defense","+66 to Attack Rating","Adds 1-50 lightning damage","+25 Defense"]],
 ];
-
-const builds=[
-
-["Amazon","Javazon","Titan's Revenge|Griffon's Eye|Enigma|Spirit|Razortail"],
-
-["Amazon","Bowazon","Faith|Fortitude|Andariel's Visage|Razortail|War Traveler"],
-
-["Assassin","Mosaic","Mosaic|Enigma|Griffon's Eye|Arachnid Mesh"],
-
-["Assassin","Trapsin","Crescent Moon|Enigma|Griffon's Eye|Spirit"],
-
-["Barbarian","Whirlwind","Grief|Fortitude|Arreat's Face|Gore Rider"],
-
-["Barbarian","Frenzy","Grief|Death|Arreat's Face|Fortitude"],
-
-["Barbarian","Berserk","Grief|Enigma|Harlequin Crest|War Traveler"],
-
-["Druid","Wind","Heart of the Oak|Enigma|Jalal's Mane|Spirit"],
-
-["Druid","Fire","Heart of the Oak|Flickering Flame|Enigma|Phoenix"],
-
-["Druid","Fury","Death|Metamorphosis|Fortitude|Gore Rider"],
-
-["Necromancer","Summoner","Beast|Enigma|Harlequin Crest|Homunculus"],
-
-["Necromancer","Poison Nova","Death's Web|Enigma|Trang-Oul's Claws|Arachnid Mesh"],
-
-["Necromancer","Bone Spear","White|Enigma|Harlequin Crest|Spirit"],
-
-["Paladin","Hammerdin","Heart of the Oak|Enigma|Harlequin Crest|Spirit|Arachnid Mesh"],
-
-["Paladin","Smiter","Grief|Guillaume's Face|Herald of Zakarum|Dracul's Grasp"],
-
-["Paladin","Fist of the Heavens","Heart of the Oak|Enigma|Harlequin Crest|Spirit"],
-
-["Sorceress","Blizzard","Death's Fathom|Nightwing's Veil|Ormus' Robes|Spirit"],
-
-["Sorceress","Lightning","Griffon's Eye|Eschuta's Temper|Chains of Honor|Spirit"],
-
-["Sorceress","Nova","Infinity|Griffon's Eye|Skin of the Vipermagi|Arachnid Mesh"],
-
-["Sorceress","Fireball","Flickering Flame|Eschuta's Temper|Phoenix|Skin of the Vipermagi"]
-
-];
-
-let state={r:{},owned:{},wish:{}};
-
-try{
-
-state=JSON.parse(localStorage.getItem("d2r-v1"))||state;
-
-}catch(e){}
-
-const tabs=["Dashboard","Character Builds","Item Collection","Rune Inventory","Runewords","Wishlist","Settings"];
-
-const items=[...new Set(builds.flatMap(b=>b[2].split("|")).concat(words.map(w=>w[0])))].sort();
-
-let tab="Dashboard",cls="All",mode="All";
-
-function save(){
-
-try{localStorage.setItem("d2r-v1",JSON.stringify(state))}
-
-catch(e){alert("Local storage unavailable")}
-
-}
-
-function change(r,n){
-
-state.r[r]=Math.max(0,(state.r[r]||0)+n);
-
-save();render();
-
-}
-
-function toggle(t,i){
-
-state[t][i]=!state[t][i];
-
-save();render();
-
-}
-
-function missing(w){
-
-let a={};
-
-w[1].split(" ").forEach(r=>a[r]=(a[r]||0)+1);
-
-return Object.keys(a).filter(r=>a[r]>(state.r[r]||0)).map(r=>(a[r]-(state.r[r]||0))+" × "+r);
-
-}
-
-function card(s){
-
-return '<div class="card">'+s+'</div>';
-
-}
-
-function item(i){
-
-let n=items.indexOf(i);
-
-return `<div class="line"><label>
-
-<input type="checkbox" ${state.owned[i]?"checked":""}
-
-onchange="toggle('owned',items[${n}])"> ${i}</label>
-
-<button onclick="toggle('wish',items[${n}])">${state.wish[i]?"★":"☆"}</button></div>`;
-
-}
-
-function go(t){
-
-tab=t;mode="All";render();
-
-}
-
-function render(){
-
-document.getElementById("nav").innerHTML=tabs.map(t=>`<button onclick="go('${t}')">${t}</button>`).join("");
-
-let h=`<h2>${tab}</h2>`,a=[];
-
-if(tab==="Dashboard"){
-
-a=[
-
-card(`<h3>Item Collection</h3><h1>${items.filter(i=>state.owned[i]).length}/${items.length}</h1>`),
-
-card(`<h3>Total Runes</h3><h1>${runes.reduce((n,r)=>n+(state.r[r]||0),0)}</h1>`),
-
-card(`<h3>Runewords Ready</h3><h1>${words.filter(w=>!missing(w).length).length}</h1><small>Rune requirements only</small>`),
-
-card(`<h3>Character Builds</h3><h1>${builds.length}</h1>`)
-
-];
-
-}
-
-if(tab==="Character Builds"){
-
-h+=`<p>Suggested core gear targets.</p><select onchange="cls=this.value;render()">${["All",...new Set(builds.map(b=>b[0]))].map(c=>`<option ${cls===c?"selected":""}>${c}</option>`).join("")}</select>`;
-
-a=builds.filter(b=>cls==="All"||b[0]===cls).map(b=>{
-
-let it=b[2].split("|"),n=it.filter(i=>state.owned[i]).length;
-
-return card(`<small>${b[0]}</small><h3>${b[1]}</h3><progress value="${n}" max="${it.length}"></progress><small>${n}/${it.length} targets</small>${it.map(item).join("")}<details><summary>Mercenary targets</summary>${["Insight","Treachery","Andariel's Visage"].map(item).join("")}</details>`);
-
-});
-
-}
-
-if(tab==="Rune Inventory"){
-
-a=runes.map((r,i)=>card(`<small>Rune ${i+1}</small><h3>${r}</h3><div class="line"><button onclick="change('${r}',-1)">−</button><strong>${state.r[r]||0}</strong><button onclick="change('${r}',1)">+</button></div>`));
-
-}
-
-if(tab==="Runewords"){
-
-h+=`<p>A suitable base and compatible game version are also required.</p><select onchange="mode=this.value;render()">${["All","Runes ready","Missing runes"].map(x=>`<option ${mode===x?"selected":""}>${x}</option>`).join("")}</select>`;
-
-a=words.filter(w=>mode==="All"||(mode==="Runes ready"?!missing(w).length:missing(w).length)).map(w=>card(`<h3>${w[0]}</h3><p>${w[1]}</p><small>${w[2]}</small><p class="${missing(w).length?"":"green"}">${missing(w).length?"Missing: "+missing(w).join(", "):"All runes available"}</p>${item(w[0])}`));
-
-}
-
-if(tab==="Item Collection"||tab==="Wishlist"){
-
-a=items.filter(i=>tab!=="Wishlist"||state.wish[i]).map(i=>card(item(i)));
-
-}
-
-if(tab==="Settings"){
-
-a=[card(`<h3>Backup & Transfer</h3><p>Data is saved locally. Cloud sync is not connected.</p><button onclick="backup()">Export JSON</button><p><input type="file" accept=".json" onchange="restore(this)"></p>`)];
-
-}
-
-document.getElementById("main").innerHTML=h+`<section>${a.join("")||"<p>No entries.</p>"}</section>`;
-
-}
-
-function backup(){
-
-let a=document.createElement("a");
-
-a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
-
-a.download="d2r-backup.json";a.click();
-
-}
-
-async function restore(x){
-
-try{
-
-let s=JSON.parse(await x.files[0].text());
-
-if(!s.r||!s.owned||!s.wish)throw Error();
-
-if(confirm("Replace current collection?")){
-
-state=s;save();render();
-
-}
-
-}catch(e){alert("Invalid backup")}
-
-}
-
-render();
 
 </script>
+<script>
+const CLASS_NAMES = ["Amazon","Assassin","Barbarian","Druid","Necromancer","Paladin","Sorceress","Warlock"];
+// Each row defines primary skills, farming advice, and ordered endgame, alternative and budget core gear.
+const BUILD_ROWS = `
+Amazon|Lightning Fury Javazon|lightning|Lightning Fury, Charged Strike, Lightning Strike, Power Strike|Throw through dense packs, then use Charged Strike at close range.|Excellent density and boss damage; immunities and mana are hurdles before endgame.|Secret Cow Level, Worldstone Keep|Titan's Revenge;Griffon's Eye;Spirit;Enigma;Razortail|Thunderstroke;Valkyrie Wing;Stormshield;Chains of Honor;Thundergod's Vigor|Rare +Javelin Skills Javelin;Lore;Rhyme;Treachery;Razortail
+Amazon|Physical Multishot Bowazon|physical|Multiple Shot, Guided Arrow, Strafe, Critical Strike|Sweep open lanes with wide volleys and use Guided Arrow on survivors.|Wide coverage; weapon, pierce and attack speed matter.|The Pit, Chaos Sanctuary, Secret Cow Level|Faith;Andariel's Visage;;Fortitude;Razortail|Windforce;Giant Skull;;Treachery;Nosferatu's Coil|Harmony;Lore;;Hysteria;Razortail
+Amazon|Strafe Bowazon|physical|Strafe, Multiple Shot, Guided Arrow, Critical Strike|Use Strafe to acquire targets automatically from a safe firing lane.|Good controller targeting; the attack sequence can leave you exposed.|The Pit, Chaos Sanctuary|Windforce;Giant Skull;;Fortitude;Razortail|Faith;Andariel's Visage;;Treachery;Nosferatu's Coil|Harmony;Lore;;Hysteria;Razortail
+Amazon|Freezing Arrow Bowazon|cold|Freezing Arrow, Cold Arrow|Freeze clusters and line up piercing arrows.|Strong crowd control; cold immunities and mana use slow progression.|Ancient Tunnels, Stony Tomb|Ice;Nightwing's Veil;;Enigma;Razortail|Mist;Harlequin Crest;;Chains of Honor;Razortail|Melody;Lore;;Peace;Razortail
+Amazon|Exploding Arrow Bowazon|fire|Exploding Arrow, Fire Arrow, Immolation Arrow|Shoot through lines of monsters to trigger overlapping explosions.|Budget clearing is easy; fire immunes need a second damage source.|Stony Tomb, Andariel, Secret Cow Level with immunity coverage|Hand of Justice;Flickering Flame;;Enigma;Razortail|Mist;Harlequin Crest;;Treachery;Razortail|Kuko Shakaku;Lore;;Peace;Razortail
+Amazon|Plague Javelin|poison|Plague Javelin, Poison Javelin|Cover a pack with poison and reposition while it ticks.|Safe and affordable; damage ramps slowly against bosses.|Secret Cow Level, The Pit|Titan's Revenge;Harlequin Crest;Spirit;Bramble;Arachnid Mesh|Death's Web;Trang-Oul's Guise;Spirit;Enigma;Razortail|Rare +Javelin Skills Javelin;Lore;Rhyme;Peace;Goldwrap
+Assassin|Lightning Sentry Trapsin|lightning|Lightning Sentry, Death Sentry, Shock Web, Charged Bolt Sentry|Pre-lay traps, then let Death Sentry chain corpse explosions.|Safe at range; lightning immunes can delay the first kill.|The Pit, Chaos Sanctuary, Secret Cow Level|Crescent Moon;Griffon's Eye;Spirit;Enigma;Arachnid Mesh|Magic +Trap Skills Claw;Harlequin Crest;Magic +Trap Skills Claw;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Ancients' Pledge;Stealth;Rare Resistance Belt
+Assassin|Fire Blast / Wake of Fire|fire|Wake of Fire, Fire Blast, Wake of Inferno|Lay a trap field and throw Fire Blast at priority targets.|Fast early clearing; Hell fire immunes need coverage.|Stony Tomb, Andariel|Plague;Flickering Flame;Plague;Enigma;Arachnid Mesh|Heart of the Oak;Harlequin Crest;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Assassin|Dual Mosaic Phoenix Strike|martial|Phoenix Strike, Claws of Thunder, Blades of Ice, Fists of Fire|Build selected charges and use Dragon Talon to keep them cycling.|Huge coverage; needs two Mosaic claws and active charge management.|Chaos Sanctuary, Secret Cow Level, Terror Zones|Mosaic;Griffon's Eye;Mosaic;Enigma;Arachnid Mesh|Mosaic;Harlequin Crest;Mosaic;Chains of Honor;String of Ears|Mosaic;Lore;Mosaic;Treachery;Rare Resistance Belt
+Assassin|Dragon Talon Kicksin|physical|Dragon Talon, Death Sentry, Venom|Use fast kicks to apply Crushing Blow and let traps clean up.|Strong boss pressure; needs elite boots and defenses in melee.|Ubers with Life Tap, The Pit|Stormlash;Guillaume's Face;Stormshield;Fortitude;Verdungo's Hearty Cord|Fleshripper;Kira's Guardian;Sanctuary;Treachery;String of Ears|Black;Guillaume's Face;Rhyme;Smoke;Rare Resistance Belt
+Assassin|Blade Fury Assassin|physical|Blade Fury, Blade Sentinel, Blade Shield, Death Sentry|Hold a lane with blade projectiles and use corpse explosions to finish packs.|Good range; attack rating and weapon damage still matter.|The Pit, Travincal|Death;Guillaume's Face;Phoenix;Fortitude;Razortail|Fleshripper;Harlequin Crest;Stormshield;Treachery;String of Ears|Lawbringer;Lore;Rhyme;Smoke;Rare Resistance Belt
+Barbarian|Whirlwind|physical|Whirlwind, Battle Orders, Blade Mastery|Make short passes through packs with two strong weapons.|Mobile and durable; expensive weapons and physical immunities slow it down.|Travincal, Chaos Sanctuary|Grief;Arreat's Face;Grief;Fortitude;String of Ears|Death;Guillaume's Face;Oath;Enigma;Verdungo's Hearty Cord|Oath;Lore;Honor;Treachery;Rare Resistance Belt
+Barbarian|Frenzy|physical|Frenzy, Double Swing, Taunt, Battle Orders|Build Frenzy stacks and move quickly between small packs.|Fast movement without Enigma; dual weapons and attack rating matter.|Travincal, The Pit, Pindleskin|Grief;Arreat's Face;Death;Fortitude;String of Ears|Oath;Guillaume's Face;Lawbringer;Enigma;Verdungo's Hearty Cord|Honor;Lore;Lawbringer;Treachery;Rare Resistance Belt
+Barbarian|Berserk Find Item|magic|Berserk, Blade Mastery, Battle Orders|Pick off elite targets and use Find Item on eligible corpses.|High magic-find potential; single-target attacks and low defense during Berserk.|The Pit, Pindleskin|Grief;Harlequin Crest;Blade of Ali Baba;Enigma;Arachnid Mesh|Oath;Arreat's Face;Gull;Skullder's Ire;Goldwrap|Honor;Lore;Gull;Wealth;Goldwrap
+Barbarian|Double Throw|physical|Double Throw, Double Swing, Throwing Mastery, Battle Orders|Keep distance and throw along lines of enemies.|Safer than melee; good throwing weapons take time to find.|The Pit, Travincal|Lacerator;Arreat's Face;Warshrike;Fortitude;Razortail|Rare Ethereal Throwing Weapon;Guillaume's Face;Gimmershred;Enigma;Razortail|The Scalper;Lore;Deathbit;Treachery;Rare Resistance Belt
+Barbarian|War Cry Singer|physical-cast|War Cry, Battle Cry, Taunt, Howl|Stun groups repeatedly while a mercenary handles difficult targets.|Good control and cheap weapons; high mana cost and modest boss damage.|The Pit, Pindleskin, low-player Terror Zones|Heart of the Oak;Harlequin Crest;Heart of the Oak;Enigma;Arachnid Mesh|Spirit;Arreat's Face;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Spirit;Stealth;Rare Resistance Belt
+Barbarian|Gold Find Travincal|physical|Battle Orders, Find Potion, Blade Mastery|Kill Council quickly and use Find Item for gold and loot.|Efficient focused route; fire resistance and reliable Council kills matter.|Travincal|Grief;Arreat's Face;Grief;Wealth;Goldwrap|Oath;Crown of Thieves;Blade of Ali Baba;Enigma;Goldwrap|Honor;Lore;Gull;Smoke;Goldwrap
+Druid|Wind Tornado|physical-cast|Tornado, Hurricane, Twister, Cyclone Armor|Cast Tornado close to packs and keep Hurricane and Cyclone Armor active.|Mixed physical and cold damage; Tornado pathing needs practice.|The Pit, Chaos Sanctuary|Heart of the Oak;Rare Druid Tornado Pelt;Spirit;Enigma;Arachnid Mesh|Wizardspike;Jalal's Mane;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Druid|Fire Elemental|fire|Fissure, Volcano, Armageddon, Firestorm|Layer ground effects and use the physical component of Volcano against resistant enemies.|Good area damage; moving targets and high fire resistance slow clears.|Stony Tomb, Andariel|Heart of the Oak;Flickering Flame;Phoenix;Enigma;Arachnid Mesh|Spirit;Ravenlore;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Druid|Fury Werewolf|physical|Fury, Werewolf, Lycanthropy, Heart of Wolverine|Close with Feral Rage and land repeated Fury hits.|Excellent melee and boss damage; ranged packs and gear speed are hurdles.|Travincal, Terror Zones|Death;Metamorphosis;;Fortitude;String of Ears|Ribcracker;Jalal's Mane;;Treachery;Verdungo's Hearty Cord|Obedience;Lore;;Smoke;Rare Resistance Belt
+Druid|Summon Zoo|summon|Raven, Spirit Wolf, Dire Wolf, Grizzly|Keep the full zoo alive and put Ravens on priority enemies.|Safe self-found progression; slow boss damage.|The Pit, Pindleskin, Hell progression|Beast;Rare Druid Summon Pelt;Spirit;Enigma;Arachnid Mesh|Heart of the Oak;Jalal's Mane;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Druid|Fire Claws Werebear|fire-melee|Fire Claws, Firestorm, Molten Boulder, Lycanthropy|Use Shock Wave to control packs before attacking in bear form.|Strong single-target fire damage; limited area clear and gear-dependent IAS.|Stony Tomb, Andariel|Hand of Justice;Flickering Flame;Phoenix;Fortitude;Verdungo's Hearty Cord|Azurewrath;Metamorphosis;Stormshield;Treachery;String of Ears|Mania;Lore;Rhyme;Smoke;Rare Resistance Belt
+Druid|Rabies Werewolf|poison-melee|Rabies, Poison Creeper, Werewolf, Lycanthropy|Bite one member of a pack and let infection spread while you move.|Good pack spread; poison immunes and bosses are slow.|Secret Cow Level, The Pit|Grief;Metamorphosis;Stormshield;Bramble;Verdungo's Hearty Cord|Plague;Jalal's Mane;Spirit;Fortitude;String of Ears|Mania;Lore;Rhyme;Smoke;Rare Resistance Belt
+Necromancer|Skeleton Summoner|summon|Raise Skeleton, Skeleton Mastery, Corpse Explosion|Raise an army, curse the pack and chain Corpse Explosion after the first kill.|Low gear requirements; early bosses can be slow.|The Pit, Secret Cow Level, Pindleskin|Beast;Harlequin Crest;Homunculus;Enigma;Arachnid Mesh|Arm of King Leoric;Harlequin Crest;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Necromancer|Poison Nova|poison|Poison Nova, Poison Explosion, Poison Dagger|Cast Lower Resist, spread Nova and detonate corpses.|Excellent dense-zone clearing with gear; poor isolated boss damage.|The Pit, Secret Cow Level|Death's Web;Magic Poison Skills Circlet;Spirit;Enigma;Arachnid Mesh|Blackbog's Sharp;Harlequin Crest;Homunculus;Bramble;Arachnid Mesh|White;Lore;Rhyme;Stealth;Rare Resistance Belt
+Necromancer|Bone Spear|magic|Bone Spear, Bone Spirit, Teeth, Bone Wall, Bone Prison|Pierce long lines with Bone Spear and wall off threats.|Straightforward damage on a budget; some magic immunes remain awkward.|The Pit, Chaos Sanctuary|White;Rare Necromancer FCR Circlet;Spirit;Enigma;Arachnid Mesh|Heart of the Oak;Harlequin Crest;Homunculus;Skin of the Vipermagi;Arachnid Mesh|White;Lore;Rhyme;Stealth;Rare Resistance Belt
+Necromancer|Corpse Explosion|physical-cast|Corpse Explosion, Raise Skeleton, Skeleton Mastery|Get one fast kill from the mercenary and maximize explosion radius.|Very fast in dense areas; weaker where corpses are scarce.|Secret Cow Level, The Pit|Heart of the Oak;Harlequin Crest;Spirit;Enigma;Arachnid Mesh|Beast;Harlequin Crest;Homunculus;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Necromancer|Trang-Oul Poison Hybrid|vampire|Poison Nova, Poison Explosion, Poison Dagger|Use Lower Resist with poison and the full set's fire spells for coverage.|Full set offers utility; Vampire form has a slower cast animation.|The Pit, Secret Cow Level|Death's Web;Trang-Oul's Guise;Trang-Oul's Wing;Trang-Oul's Scales;Trang-Oul's Girth|White;Trang-Oul's Guise;Trang-Oul's Wing;Trang-Oul's Scales;Trang-Oul's Girth|Blackbog's Sharp;Trang-Oul's Guise;Trang-Oul's Wing;Trang-Oul's Scales;Trang-Oul's Girth
+Paladin|Blessed Hammer Hammerdin|magic|Blessed Hammer, Vigor, Blessed Aim, Concentration|Position close to targets so the hammer spiral connects.|Strong general farmer; tight corridors and magic immunes cause problems.|Chaos Sanctuary, Travincal|Heart of the Oak;Harlequin Crest;Spirit;Enigma;Arachnid Mesh|Wizardspike;Harlequin Crest;Herald of Zakarum;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Spirit;Stealth;Rare Resistance Belt
+Paladin|Uber Smiter|physical|Smite, Holy Shield, Fanaticism|Use Life Tap and Crushing Blow to work down Uber bosses.|Reliable boss hits; poor area clear and needs stacked resists for Mephisto.|Uber Tristram, Pandemonium mini-Ubers|Grief;Guillaume's Face;Exile;Fortitude;Thundergod's Vigor|Heaven's Light;Kira's Guardian;Herald of Zakarum;Chains of Honor;Verdungo's Hearty Cord|Black;Guillaume's Face;Sanctuary;Smoke;Rare Resistance Belt
+Paladin|Fist of the Heavens|magic|Fist of the Heavens, Holy Bolt, Holy Shock|Aim into demon and undead packs so Holy Bolts spread; use Holy Bolt on isolated targets.|Excellent in Chaos Sanctuary; beast-heavy areas are worse.|Chaos Sanctuary, The Pit|Heart of the Oak;Harlequin Crest;Spirit;Enigma;Arachnid Mesh|Hand of Blessed Light;Griffon's Eye;Herald of Zakarum;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Spirit;Stealth;Rare Resistance Belt
+Paladin|Physical Zealot|physical|Zeal, Sacrifice, Fanaticism, Holy Shield|Use rapid Zeal sequences with Fanaticism and keep Holy Shield active.|Strong targets in melee; physical immunity and limited reach hurt.|Travincal, The Pit|Grief;Guillaume's Face;Herald of Zakarum;Fortitude;Verdungo's Hearty Cord|Death;Crown of Ages;Exile;Chains of Honor;String of Ears|Oath;Lore;Rhyme;Smoke;Rare Resistance Belt
+Paladin|Dual Dream Tesladin|lightning-melee|Resist Lightning, Salvation, Conviction, Zeal|Stack two Dreams for Holy Shock, then Zeal with personal Conviction.|Mixed melee and aura damage; two Jah runes make it a late offline project.|Chaos Sanctuary, Terror Zones|Grief;Dream;Dream;Enigma;Verdungo's Hearty Cord|Crescent Moon;Dream;Dream;Fortitude;String of Ears|Crescent Moon;Dream;Dream;Treachery;Rare Resistance Belt
+Paladin|Holy Fire Dragondin|fire-melee|Resist Fire, Salvation, Conviction, Zeal|Stack equipment auras and walk through groups while Zealing tougher targets.|Straightforward area clearing; high rune cost and fire immunities.|Stony Tomb, Terror Zones with fire coverage|Hand of Justice;Flickering Flame;Dragon;Dragon;Verdungo's Hearty Cord|Hand of Justice;Harlequin Crest;Dragon;Dragon;String of Ears|Crescent Moon;Lore;Rhyme;Smoke;Rare Resistance Belt
+Sorceress|Blizzard|cold|Blizzard, Ice Blast, Glacial Spike, Ice Bolt|Place Blizzard where packs will move and cast Ice Blast between storms.|Excellent self-found farmer; cold immunes and mobile enemies can slow it.|Ancient Tunnels, Mephisto, Andariel|Death's Fathom;Nightwing's Veil;Spirit;Ormus' Robes;Arachnid Mesh|The Oculus;Harlequin Crest;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Sorceress|Frozen Orb / Hydra|hybrid|Frozen Orb, Hydra, Fire Mastery|Use Orb for packs and Hydra against cold immunes or around corners.|Two elements on budget gear; lower peak damage than specialists.|Mephisto, Andariel, Hell progression|Death's Fathom;Harlequin Crest;Spirit;Skin of the Vipermagi;Arachnid Mesh|Heart of the Oak;Nightwing's Veil;Spirit;Chains of Honor;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Sorceress|Meteorb|hybrid|Frozen Orb, Meteor, Fire Ball, Fire Mastery|Lead with Orb and use Fire Ball or Meteor depending on pack positioning.|Flexible immunities; Meteor needs stationary targets or prediction.|Andariel, Mephisto, The Pit|Heart of the Oak;Harlequin Crest;Spirit;Skin of the Vipermagi;Arachnid Mesh|Eschuta's Temper;Flickering Flame;Spirit;Chains of Honor;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Sorceress|Lightning / Chain Lightning|lightning-cast|Lightning, Chain Lightning, Lightning Mastery, Charged Bolt, Nova|Use Lightning through lined-up mobs and Chain Lightning against scattered packs.|High ceiling; casting thresholds and immunity coverage are distinct.|Chaos Sanctuary, The Pit, Worldstone Keep|Eschuta's Temper;Griffon's Eye;Spirit;Chains of Honor;Arachnid Mesh|Crescent Moon;Harlequin Crest;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Sorceress|Self-wield Infinity Nova|energy|Nova, Static Field, Lightning Mastery, Telekinesis|Teleport into range, use Static Field and pulse Nova under Energy Shield.|Very fast with Infinity; close-range poison and mana pressure need attention.|Secret Cow Level, The Pit, Chaos Sanctuary|Infinity;Griffon's Eye;;Skin of the Vipermagi;Arachnid Mesh|Crescent Moon;Griffon's Eye;Spirit;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Sorceress|Fire Ball|fire|Fire Ball, Meteor, Fire Bolt, Fire Mastery|Spam Fire Ball and place Meteor when enemies hold position.|Fast against fire-vulnerable targets; narrow routes before immunity coverage.|Andariel, Stony Tomb|Eschuta's Temper;Flickering Flame;Phoenix;Skin of the Vipermagi;Arachnid Mesh|Heart of the Oak;Harlequin Crest;Spirit;Chains of Honor;Arachnid Mesh|Spirit;Lore;Rhyme;Stealth;Rare Resistance Belt
+Sorceress|Enchant Demon Machine|fire-melee|Enchant, Warmth, Fire Mastery|Prebuff Enchant and fire exploding, piercing bolts.|Strong line clear; requires the crossbow and performs poorly into fire immunity.|Secret Cow Level, Stony Tomb|Demon Machine;Flickering Flame;;Chains of Honor;Razortail|Demon Machine;Harlequin Crest;;Treachery;Razortail|Kuko Shakaku;Lore;;Stealth;Razortail
+Warlock|Echoing Strike – Physical|physical|Echoing Strike, Mirrored Blades, Blade Warp|Throw weapon projections down a line and favor weapon damage after meeting accuracy needs.|Long reach and overlap; needs a good weapon and a solution to physical immunes.|The Pit, Chaos Sanctuary, Terror Zones|Breath of the Dying;Harlequin Crest;Ars Dul'Mephistos;Enigma;Arachnid Mesh|Obedience;Guillaume's Face;Vigilance;Fortitude;String of Ears|Insight;Lore;Vigilance;Authority;Rare Resistance Belt
+Warlock|Echoing Strike – Hex Purge|magic|Hex: Purge, Hex: Bane, Eldritch Blast, Mirrored Blades|Spread Purge across several targets with Echoing Strike and detonate packs.|Strong density clear; isolated targets gain less from overlapping eruptions.|Secret Cow Level, Chaos Sanctuary|Breath of the Dying;Harlequin Crest;Ars Dul'Mephistos;Enigma;Arachnid Mesh|Obedience;Coven;Vigilance;Authority;Arachnid Mesh|Insight;Lore;Vigilance;Stealth;Rare Resistance Belt
+Warlock|Fire – Apocalypse|fire|Apocalypse, Flame Wave, Ring of Fire|Set up packs with sigils and use Apocalypse as the main payoff.|Large area damage; fire immunes and cooldown management shape routes.|Andariel, Stony Tomb, Secret Cow Level with fire coverage|Obsession;Flickering Flame;Ars Al'Diabolos;Enigma;Arachnid Mesh|Heart of the Oak;Coven;Vigilance;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Vigilance;Authority;Rare Resistance Belt
+Warlock|Abyss / Miasma|magic|Abyss, Miasma Bolt, Miasma Chain|Control where packs gather and stack magic effects through the same area.|Efficient against groups; magic immunity and mobile enemies need planning.|Chaos Sanctuary, The Pit|Void;Harlequin Crest;Ars Al'Diabolos;Enigma;Arachnid Mesh|Heart of the Oak;Coven;Vigilance;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Vigilance;Authority;Rare Resistance Belt
+Warlock|Mirrored Blades|physical|Mirrored Blades, Echoing Strike, Blade Warp|Attack at close range where projected blades converge.|Good focused damage; weapon speed and melee defense matter.|Travincal, Terror Zones|Tomb Reaver;Guillaume's Face;Ars Dul'Mephistos;Fortitude;String of Ears|Breath of the Dying;Metamorphosis;Vigilance;Enigma;Verdungo's Hearty Cord|Obedience;Lore;Vigilance;Authority;Rare Resistance Belt
+Warlock|Blood Boil|summon|Blood Boil, Engorge, Blood Oath, Summon Tainted, Demonic Mastery|Position a demon in a pack and use it to deliver Blood Boil.|Good area damage with a durable demon; positioning and uptime matter.|Secret Cow Level, Chaos Sanctuary|Mang Song's Lesson;Harlequin Crest;Ars Tor'Baalos;Enigma;Arachnid Mesh|Heart of the Oak;Coven;Vigilance;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Vigilance;Authority;Rare Resistance Belt
+Warlock|Demon Summoner|summon|Demonic Mastery, Bind Demon, Summon Defiler|Let demons establish the frontline and use support skills as they engage.|Safe self-found play; bound demon selection affects clear speed.|The Pit, Pindleskin, Hell progression|Heart of the Oak;Harlequin Crest;Ars Tor'Baalos;Enigma;Arachnid Mesh|Beast;Coven;Vigilance;Skin of the Vipermagi;Arachnid Mesh|Spirit;Lore;Vigilance;Authority;Rare Resistance Belt
+Warlock|Eldritch Blast|magic|Eldritch Blast, Cleave, Hex: Purge, Blade Warp|Use Eldritch Blast with hex support against priority targets.|Flexible magic damage; positioning and damage coverage still matter.|The Pit, Chaos Sanctuary|Breath of the Dying;Harlequin Crest;Ars Dul'Mephistos;Enigma;Arachnid Mesh|Obedience;Coven;Vigilance;Authority;Arachnid Mesh|Insight;Lore;Vigilance;Stealth;Rare Resistance Belt
+Warlock|Cleave|physical|Cleave, Mirrored Blades, Hex: Purge, Eldritch Blast|Close in and cleave across compact packs, then focus survivors with Mirrored Blades.|Good close-range coverage; defenses and a strong weapon are important.|Travincal, The Pit|Breath of the Dying;Guillaume's Face;Ars Dul'Mephistos;Fortitude;String of Ears|Obedience;Harlequin Crest;Vigilance;Enigma;Verdungo's Hearty Cord|Insight;Lore;Vigilance;Authority;Rare Resistance Belt
+`.trim().split("\n").map(line=>line.split("|"));
 
+const BUILD_SLOTS = ["Main Hand","Helmet","Off Hand","Body Armor","Belt","Gloves","Boots","Amulet","Ring 1","Ring 2","Weapon Swap","Swap Off Hand","Class Skiller","Hellfire Torch","Annihilus","Sunder Charm","Mercenary Weapon","Mercenary Armor","Mercenary Helmet"];
+const SUNDER = {fire:"Flame Rift",cold:"Cold Rupture",lightning:"Crack of the Heavens",poison:"Rotting Fissure",magic:"Black Cleft",physical:"Bone Break"};
+const BUILD_SKILLERS = {Amazon:"Javelin and Spear",Assassin:"Traps",Barbarian:"Combat Skills",Druid:"Elemental",Necromancer:"Poison and Bone",Paladin:"Combat Skills",Sorceress:"Lightning Skills",Warlock:"Chaos"};
+
+// Hard-point plans after prerequisites; ranges indicate a gear-dependent or optional investment.
+const SKILL_PLANS = {
+  "Lightning Fury Javazon":"20 Lightning Fury, 20 Charged Strike, 20 Lightning Strike and 20 Power Strike. Add 1 Pierce and remaining points to Lightning Bolt or utility.",
+  "Physical Multishot Bowazon":"Invest in Multiple Shot for your preferred arrow count, 20 Guided Arrow, then Strafe. Use Critical Strike, Penetrate and Pierce to cover remaining gear gaps.",
+  "Strafe Bowazon":"20 Strafe, 20 Guided Arrow, then Multiple Shot as a synergy. Add Critical Strike, Penetrate and Pierce according to gear.",
+  "Freezing Arrow Bowazon":"20 Freezing Arrow and 20 Cold Arrow. Add Pierce to reach reliable penetration with Razortail. Choose a secondary damage skill or Valkyrie for immunes.",
+  "Exploding Arrow Bowazon":"20 Exploding Arrow and 20 Fire Arrow. Add Immolation Arrow as a second fire attack and build Pierce for overlapping explosions.",
+  "Plague Javelin":"20 Plague Javelin and 20 Poison Javelin. Add Pierce and use spare points for Lightning Fury or Charged Strike if you need a second element.",
+  "Lightning Sentry Trapsin":"20 Lightning Sentry, 20 Charged Bolt Sentry, 20 Shock Web and 20 Death Sentry. Add Fade or Burst of Speed and the desired Shadow utility.",
+  "Fire Blast / Wake of Fire":"20 Fire Blast, 20 Wake of Fire and 20 Wake of Inferno. Add Death Sentry for corpse clearing or more fire support according to your route.",
+  "Dual Mosaic Phoenix Strike":"20 Phoenix Strike, 20 Claws of Thunder and 20 Blades of Ice. Tune Fists of Fire to your desired life leech and damage conversion. Add Dragon Talon and Dragon Flight.",
+  "Dragon Talon Kicksin":"Invest in Dragon Talon to reach a suitable kick count after +skills. Max Death Sentry and consider Venom. Add a point in Fade and the Shadow utility skills you use.",
+  "Blade Fury Assassin":"20 Blade Fury, 20 Blade Sentinel and 20 Blade Shield. Invest in Death Sentry for packs. Add Claw Mastery only if using a claw.",
+  "Whirlwind":"20 Whirlwind, 20 mastery for your actual weapon, and 20 Battle Orders. Use one-point movement and defense passives, then invest in Find Item or Shout.",
+  "Frenzy":"20 Frenzy, 20 Double Swing and 20 mastery for your weapon, then split remaining points across Battle Orders and Taunt.",
+  "Berserk Find Item":"20 Berserk and 20 matching weapon mastery. Invest in Find Potion and Find Item for corpse runs. Balance Howl and Battle Orders with remaining points.",
+  "Double Throw":"20 Double Throw, 20 Double Swing, 20 Throwing Mastery and 20 Battle Orders. Add one-point utility passives as needed.",
+  "War Cry Singer":"20 War Cry, 20 Howl, 20 Taunt and 20 Battle Cry as points allow. Add Battle Orders for safety and Battle Command for +skills.",
+  "Gold Find Travincal":"20 Find Potion, then Find Item to your desired chance. Build killing power with 20 matching mastery and your chosen killing skill, and put remaining points into Battle Orders.",
+  "Wind Tornado":"20 Tornado, 20 Hurricane, 20 Twister and 20 Cyclone Armor. Invest the remainder in Oak Sage after one-point summons if desired.",
+  "Fire Elemental":"20 Fissure, 20 Volcano and 20 Firestorm. Allocate remaining points across Armageddon, Molten Boulder and utility depending on the main attack.",
+  "Fury Werewolf":"20 Fury, 20 Lycanthropy and 20 Heart of Wolverine or Oak Sage. Invest in Werewolf to suit your speed and attack rating and add 1 Feral Rage.",
+  "Summon Zoo":"20 Raven, 20 Spirit Wolf, 20 Dire Wolf and 20 Grizzly. Add a spirit of your choice and put remaining points into it.",
+  "Fire Claws Werebear":"20 Fire Claws, 20 Firestorm and 20 Molten Boulder. Add Werebear and 1 Shock Wave. Put spare points into Lycanthropy.",
+  "Rabies Werewolf":"20 Rabies, 20 Poison Creeper and 20 Lycanthropy. Add Werewolf for accuracy and Fury or Feral Rage as a secondary attack.",
+  "Skeleton Summoner":"20 Raise Skeleton and 20 Skeleton Mastery. Increase Corpse Explosion radius with spare points and add one-point Amplify Damage, Revive and golem utility.",
+  "Poison Nova":"20 each Poison Nova, Poison Explosion and Poison Dagger. Add Lower Resist and use spare points for Corpse Explosion and utility summons.",
+  "Bone Spear":"20 Bone Spear, then Teeth, Bone Spirit, Bone Wall and Bone Prison as available. Add one-point Corpse Explosion and useful curses.",
+  "Corpse Explosion":"20 Corpse Explosion for radius. Build the first kill with a mercenary and 20 Raise Skeleton/20 Skeleton Mastery. Add Amplify Damage and summons for safety.",
+  "Trang-Oul Poison Hybrid":"20 each Poison Nova, Poison Explosion and Poison Dagger. Add Lower Resist and Corpse Explosion. Fire spells are granted by the set.",
+  "Blessed Hammer Hammerdin":"20 Blessed Hammer, 20 Blessed Aim, 20 Vigor and 20 Concentration. Add Holy Shield and optional Redemption.",
+  "Uber Smiter":"20 Fanaticism, 20 Holy Shield and 20 Smite for the dedicated version. Put remainder into resistance auras or utility according to gear.",
+  "Fist of the Heavens":"20 Fist of the Heavens and 20 Holy Bolt. Add Holy Shock for lightning damage, then choose Conviction, Redemption or a Smite backup according to the route.",
+  "Physical Zealot":"20 Zeal, 20 Sacrifice, 20 Fanaticism and 20 Holy Shield. Add utility and enough Dexterity for intended block.",
+  "Dual Dream Tesladin":"20 Resist Lightning and 20 Salvation to synergize Dream. Invest in Conviction up to effective level 25, then Zeal, Sacrifice or Holy Shield.",
+  "Holy Fire Dragondin":"20 Resist Fire and 20 Salvation, then Conviction to effective level 25. Add Zeal, Sacrifice and Holy Shield to suit the setup.",
+  "Blizzard":"20 Blizzard, 20 Ice Blast and 20 Glacial Spike. Add Ice Bolt for synergy and enough Cold Mastery for the areas you farm.",
+  "Frozen Orb / Hydra":"20 Frozen Orb, 20 Hydra and 20 Fire Mastery. Add Cold Mastery for your targets and spend remaining points in Fire Ball or Fire Bolt.",
+  "Meteorb":"20 Frozen Orb, 20 Meteor and 20 Fire Ball. Add Cold Mastery and place remaining points into Fire Mastery or Fire Bolt according to your damage focus.",
+  "Lightning / Chain Lightning":"20 Lightning, 20 Chain Lightning and 20 Lightning Mastery. Max Charged Bolt and put remaining points into Nova.",
+  "Self-wield Infinity Nova":"20 Nova, 20 Static Field, 20 Lightning Mastery and 20 Telekinesis. Choose Energy Shield strength with gear and put remaining points into it.",
+  "Fire Ball":"20 Fire Ball, 20 Meteor, 20 Fire Bolt and 20 Fire Mastery. Add one-point Warmth, Teleport and Static Field.",
+  "Enchant Demon Machine":"20 Enchant, 20 Warmth and 20 Fire Mastery. Use spare points for defensive utility such as Telekinesis and Energy Shield.",
+  "Echoing Strike – Physical":"20 Echoing Strike, 20 Mirrored Blades and 20 Blade Warp. Prioritize Levitation Mastery and consider 15 hard points in Bind Demon for the higher bind tier.",
+  "Echoing Strike – Hex Purge":"20 Hex: Purge, 20 Hex: Bane, 20 Eldritch Blast, 20 Mirrored Blades. Add 1 Levitation Mastery and spend remaining damage points in Echoing Strike.",
+  "Fire – Apocalypse":"20 Ring of Fire, 20 Flame Wave and 20 Apocalypse. Add 1 Sigil: Lethargy and consider Consume and Summon Tainted for fire support.",
+  "Abyss / Miasma":"20 Abyss, 20 Miasma Bolt and 20 Miasma Chain. Reach 20 effective Enhanced Entropy with gear if practical and consider Consume with Summon Defiler.",
+  "Mirrored Blades":"20 Mirrored Blades, 20 Echoing Strike and 20 Blade Warp for the physical route. Add Levitation Mastery, then allocate remaining points to utility.",
+  "Blood Boil":"20 Blood Boil, 20 Engorge, 20 Blood Oath and 20 Summon Tainted. Add 1 Death Mark and allocate spare points to Demonic Mastery.",
+  "Demon Summoner":"Prioritize Demonic Mastery and the summon that fits your route. Invest in Bind Demon to reach the intended bind tier and add 1 Death Mark for targeting.",
+  "Eldritch Blast":"20 Eldritch Blast, 20 Hex: Purge and 20 Blade Warp. Invest in Cleave for area hexes, then consider Psychic Ward or Hex: Bane.",
+  "Cleave":"20 Cleave, 20 Mirrored Blades, 20 Hex: Purge and 20 Eldritch Blast. Use remaining points for Levitation Mastery and demon utility."
+};
+const WARLOCK_GUIDES = {
+  "Echoing Strike – Physical":"echoing-strike-warlock-build",
+  "Echoing Strike – Hex Purge":"echoing-strike-hex-purge-warlock-build",
+  "Fire – Apocalypse":"fire-warlock-build",
+  "Abyss / Miasma":"magic-warlock-build",
+  "Mirrored Blades":"echoing-strike-warlock-build",
+  "Blood Boil":"blood-boil-warlock-build",
+  "Eldritch Blast":"eldritch-blast-warlock-build",
+  "Cleave":"cleave-warlock-build"
+};
+
+</script>
+<script>
+// Human animation thresholds (reference weapon context: one-handed swing).
+const BREAKPOINTS = {
+  Amazon: {"FCR":[[0,19],[7,18],[14,17],[22,16],[32,15],[48,14],[68,13],[99,12],[152,11]],"FHR":[[0,11],[6,10],[13,9],[20,8],[32,7],[52,6],[86,5],[174,4],[600,3]],"FBR":[[0,5],[13,4],[32,3],[86,2],[600,1]]},
+  Assassin: {"FCR":[[0,16],[8,15],[16,14],[27,13],[42,12],[65,11],[102,10],[174,9]],"FHR":[[0,9],[7,8],[15,7],[27,6],[48,5],[86,4],[200,3]],"FBR":[[0,5],[13,4],[32,3],[86,2],[600,1]]},
+  Barbarian: {"FCR":[[0,13],[9,12],[20,11],[37,10],[63,9],[105,8],[200,7]],"FHR":[[0,9],[7,8],[15,7],[27,6],[48,5],[86,4],[200,3]],"FBR":[[0,7],[9,6],[20,5],[42,4],[86,3],[280,2]]},
+  Druid: {"FCR":[[0,18],[4,17],[10,16],[19,15],[30,14],[46,13],[68,12],[99,11],[163,10]],"FHR":[[0,13],[5,12],[10,11],[16,10],[26,9],[39,8],[56,7],[86,6],[152,5],[377,4]],"FBR":[[0,11],[6,10],[13,9],[20,8],[32,7],[52,6],[86,5],[174,4],[600,3]]},
+  Necromancer: {"FCR":[[0,15],[9,14],[18,13],[30,12],[48,11],[75,10],[125,9]],"FHR":[[0,13],[5,12],[10,11],[16,10],[26,9],[39,8],[56,7],[86,6],[152,5],[377,4]],"FBR":[[0,11],[6,10],[13,9],[20,8],[32,7],[52,6],[86,5],[174,4],[600,3]]},
+  Paladin: {"FCR":[[0,15],[9,14],[18,13],[30,12],[48,11],[75,10],[125,9]],"FHR":[[0,9],[7,8],[15,7],[27,6],[48,5],[86,4],[200,3]],"FBR":[[0,5],[13,4],[32,3],[86,2],[600,1]]},
+  Sorceress: {"FCR":[[0,13],[9,12],[20,11],[37,10],[63,9],[105,8],[200,7]],"FHR":[[0,15],[5,14],[9,13],[14,12],[20,11],[30,10],[42,9],[60,8],[86,7],[142,6],[280,5]],"FBR":[[0,9],[7,8],[15,7],[27,6],[48,5],[86,4],[200,3]]},
+  Warlock: {"FCR":[[0,15],[9,14],[18,13],[30,12],[48,11],[75,10],[125,9]],"FHR":[[0,13],[5,12],[10,11],[16,10],[26,9],[39,8],[56,7],[86,6],[152,5],[377,4]],"FBR":[[0,11],[6,10],[13,9],[20,8],[32,7],[52,6],[86,5],[174,4],[600,3]]},
+};
+const SPECIAL_BREAKPOINTS = {
+  lightning: [0,7,15,23,35,52,78,117,194].map((n,i)=>[n,19-i]),
+  holyShield: [[0,2],[86,1]],
+  vampireCast: [0,6,11,18,24,35,48,65,86,120,180].map((n,i)=>[n,23-i]),
+  vampireRecovery: [0,2,6,10,16,24,34,48,72,117,208].map((n,i)=>[n,15-i]),
+  werewolfRecovery: [0,9,20,42,86,280].map((n,i)=>[n,7-i]),
+  werebearRecovery: [0,5,10,16,24,37,54,86,152,360].map((n,i)=>[n,13-i]),
+  werewolfBlock: [0,7,15,27,48,86,200].map((n,i)=>[n,9-i]),
+  werebearBlock: [0,5,10,16,27,40,65,109,223].map((n,i)=>[n,12-i]),
+  werewolfCast: [0,6,14,26,40,60,95,157].map((n,i)=>[n,16-i]),
+  werebearCast: [0,7,15,26,40,63,99,163].map((n,i)=>[n,16-i]),
+  amazonSwingBlock: [0,4,6,11,15,23,29,40,56,80,120,200,480].map((n,i)=>[n,17-i]),
+  paladinSpearRecovery: [0,3,7,13,20,32,48,75,129,280].map((n,i)=>[n,13-i]),
+  druidSwingRecovery: [0,3,7,13,19,29,42,63,99,174,456].map((n,i)=>[n,14-i]),
+  demonMachine: [[0,12],[8,11]]
+};
+function breakpoint(table, value) {
+  const next = table.find(([minimum]) => minimum > value);
+  const current = [...table].reverse().find(([minimum]) => minimum <= value);
+  return {current, next, missing: next ? next[0] - value : 0};
+}
+
+function parseIasTable(text){
+  if (!text.trim())return null;
+  const rows=text.trim().split(/[,\n]+/).map(entry=>entry.trim().match(/^(\d+)\s*:\s*(\d+(?:\.\d+)?)$/));
+  if (rows.some(row=>!row))return null;
+  const pairs=rows.map(([,minimum,frames])=>[Number(minimum),Number(frames)]);
+  if (pairs.some(([min,frames],i)=>min>9999||frames<1||(i>0&&(min<=pairs[i-1][0]||frames>=pairs[i-1][1]))))return null;
+  return pairs;
+}
+
+// Single-weapon human animations. Sequence, rollback and shapeshift attacks use their own tables.
+const IAS_ANIMATIONS = {
+  "Amazon bow attack": [14,256],
+  "Amazon crossbow attack": [20,256],
+  "Amazon javelin throw": [16,256],
+  "Assassin trap placement (single weapon)": [8,128],
+  "Paladin Smite": [12,256],
+  "Sorceress crossbow attack": [20,256]
+};
+function singleWeaponIas(animation,wsm,skillSpeed) {
+  const [length,speed]=animation;
+  const rows=[];
+  for(let ias=0;ias<=14000;ias++){
+    const effective=Math.max(-85,Math.min(75,Math.floor(120*ias/(120+ias))+skillSpeed-wsm));
+    const rate=Math.floor(speed*(100+effective)/100);
+    const frames=Math.ceil(length*256/rate)-1;
+    if(rows.at(-1)?.[1]!==frames)rows.push([ias,frames]);
+    if(effective===75)break;
+  }
+  return rows;
+}
+
+</script>
+<script>
+const KEY = "d2r-v1";
+const ITEM_TYPES=["Unique","Set","Runeword","Rare","Magic","Crafted","Normal","Charm"];
+const RUNES = "El Eld Tir Nef Eth Ith Tal Ral Ort Thul Amn Sol Shael Dol Hel Io Lum Ko Fal Lem Pul Um Mal Ist Gul Vex Ohm Lo Sur Ber Jah Cham Zod".split(" ");
+const GEM_TYPES = ["Topaz","Amethyst","Sapphire","Ruby","Emerald","Diamond"];
+const GEMS = ["Chipped","Flawed","Normal","Flawless","Perfect"].flatMap(grade=>GEM_TYPES.map(type=>grade==="Normal"?type:grade+" "+type));
+const WORDS = RUNWORD_DATA.map(([name,level,types,runes,era,properties])=>({
+  name,level,types:types.split(", "),runes:runes.split(" "),era,properties
+}));
+const BASE_KIND = {
+  "Sword":["Swords","Melee Weapons","Weapons"],"Axe":["Axes","Melee Weapons","Weapons"],
+  "Club":["Clubs","Melee Weapons","Weapons"],"Hammer":["Hammers","Melee Weapons","Weapons"],
+  "Mace (Mace, Morning Star, Flail families)":["Maces","Melee Weapons","Weapons"],
+  "Dagger":["Daggers","Melee Weapons","Weapons"],"Scepter":["Scepters","Melee Weapons","Weapons"],
+  "Claw":["Claws","Melee Weapons","Weapons"],"Polearm":["Polearms","Melee Weapons","Weapons"],
+  "Spear":["Spears","Melee Weapons","Weapons"],"Staff":["Staves","Melee Weapons","Weapons"],
+  "Wand":["Wands","Melee Weapons","Weapons"],"Other melee weapon":["Melee Weapons","Weapons"],
+  "Bow / Crossbow":["Missile Weapons","Weapons"],"Shield":["Shields"],
+  "Paladin Shield":["Paladin Shields","Auric Shields","Shields"],"Shrunken Head":["Shrunken Heads","Shields"],
+  "Grimoire":["Grimoires"],"Helmet":["Helms"],"Body Armor":["Body Armor"]
+};
+const count = n=>Number.isSafeInteger(+n) && +n>=0 ? Math.min(+n,999999) : 0;
+const record = value=>value && typeof value==="object" && !Array.isArray(value);
+const own = (value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+const safeName = name=>name && !own(Object.prototype,name);
+function cleanMap(value, mapper) {
+  return Object.fromEntries(Object.entries(record(value)?value:{}).filter(([key])=>safeName(key)).map(([key,v])=>[key.slice(0,200),mapper(v)]));
+}
+function normalize(input) {
+  const data = record(input)?input:{};
+  const owned = cleanMap(data.owned, value=>value===true);
+  const quantities = cleanMap(data.quantities,count);
+  const wish = cleanMap(data.wish,v=>v===true?2:[1,2,3].includes(v)?v:0);
+  const rolls = cleanMap(data.rolls,v=>String(v??"").slice(0,3000));
+  for (const [name,value] of Object.entries(owned)) {
+    if (value && !own(quantities,name)) quantities[name]=1;
+  }
+  const oldPledge="Ancient's Pledge", pledge="Ancients' Pledge";
+  if(own(quantities,oldPledge)){
+    quantities[pledge]=Math.max(quantities[pledge]||0,quantities[oldPledge]);
+    delete quantities[oldPledge];
+  }
+  if(own(wish,oldPledge)){
+    wish[pledge]=Math.max(wish[pledge]||0,wish[oldPledge]);
+    delete wish[oldPledge];
+  }
+  if(own(rolls,oldPledge)){
+    rolls[pledge]=rolls[pledge]||rolls[oldPledge];
+    delete rolls[oldPledge];
+  }
+  if(own(owned,oldPledge))delete owned[oldPledge];
+  for (const [name,value] of Object.entries(quantities)) {
+    Object.defineProperty(owned,name,{value:value>0,enumerable:true,writable:true,configurable:true});
+  }
+  return {
+    version:2,r:cleanMap(data.r,count),owned,quantities,
+    wish,rolls,
+    gems:cleanMap(data.gems,count),custom:cleanMap(data.custom,v=>ITEM_TYPES.includes(v)?v:"Rare"),
+    bases:(Array.isArray(data.bases)?data.bases:[]).filter(b=>record(b)&&own(BASE_KIND,b.kind)).map(b=>({
+      name:String(b.name??"").slice(0,100),kind:b.kind,sockets:Math.min(count(b.sockets),6),
+      ethereal:Boolean(b.ethereal),quality:b.quality==="Superior"?"Superior":"Normal",
+      empty:b.empty!==false,notes:String(b.notes??"").slice(0,300)
+    })),
+    equipped:cleanMap(data.equipped,v=>cleanMap(v,String)),
+    calc:cleanMap(data.calc,v=>cleanMap(v,val=>String(val??"").slice(0,1000))),
+    stats:cleanMap(data.stats,v=>cleanMap(v,n=>Number.isFinite(+n)?Math.max(-9999,Math.min(+n,9999)):0))
+  };
+}
+function requirements(values) {
+  const totals=new Map();
+  for (const value of values.filter(Boolean)) totals.set(value,(totals.get(value)||0)+1);
+  return totals;
+}
+function shortages(needs, have) {
+  return [...requirements(needs)].flatMap(([name,n])=>n>(have[name]||0)?[[name,n-(have[name]||0)]]:[]);
+}
+function progress(build, data) {
+  const all=build.gear[0].filter(Boolean);
+  return Math.round(100*(all.length-shortages(all,data.quantities).reduce((sum,[,n])=>sum+n,0))/all.length);
+}
+function baseMatches(word, base) {
+  if (!base.empty || word.runes.length!==base.sockets) return false;
+  const types=BASE_KIND[base.kind];
+  // Hold general shield recipes to ordinary shield families. Grimoires use their explicit recipes.
+  return Boolean(types && (word.types.some(type=>types.includes(type)) || base.kind==="Grimoire"&&["Rhyme","Splendor"].includes(word.name)));
+}
+function runeRecipe(index) {
+  if (index<0 || index>=RUNES.length-1) return null;
+  const tier=index<9 ? -1 : index<15 ? 0 : index<21 ? 1 : index<27 ? 2 : 3;
+  return {from:RUNES[index],to:RUNES[index+1],amount:index<20?3:2,gem:tier<0?"":GEMS[tier*6+(index-9)%6]};
+}
+function cubePlan(target, inventory, gems) {
+  const runes={...inventory}, remainingGems={...gems}, steps=[];
+  const top=RUNES.indexOf(target);
+  // This plans one additional target rune. Existing copies of the target are preserved.
+  function acquire(index, amount) {
+    const name=RUNES[index];
+    const short=amount-(runes[name]||0);
+    if (short<=0) {runes[name]-=amount;return true;}
+    const recipe=runeRecipe(index-1);
+    if (!recipe || (recipe.gem && (remainingGems[recipe.gem]||0)<short)) return false;
+    if (!acquire(index-1,short*recipe.amount)) return false;
+    if (recipe.gem) remainingGems[recipe.gem]-=short;
+    runes[name]=0;
+    steps.push({recipe,times:short});
+    return true;
+  }
+  if (top<1) return null;
+  const originals=runes[target]||0;
+  runes[target]=0;
+  if (!acquire(top,1)) return null;
+  runes[target]=originals+1;
+  return {runes,gems:remainingGems,steps};
+}
+const BUILD_PROFILES = {
+  caster:["Magefist","War Traveler","Crafted Caster Amulet","The Stone of Jordan","Rare FCR Ring"],
+  attack:["Laying of Hands","Gore Rider","Highlord's Wrath","Raven Frost","Rare Dual Leech Ring"],
+  java:["Rare +Javelin IAS Gloves","Silkweave","Highlord's Wrath","Raven Frost","Rare Dual Leech Ring"],
+  bow:["Laying of Hands","War Traveler","Highlord's Wrath","Raven Frost","Rare Dual Leech Ring"],
+  elementalBow:["Rare +Bow IAS Gloves","Silkweave","Highlord's Wrath","Raven Frost","Rare Dual Leech Ring"],
+  smite:["Dracul's Grasp","Gore Rider","Highlord's Wrath","Raven Frost","Dwarf Star"],
+  kicks:["Dracul's Grasp","Upgraded Gore Rider","Highlord's Wrath","Raven Frost","Rare Dual Leech Ring"],
+  poison:["Trang-Oul's Claws","War Traveler","Crafted Caster Amulet","The Stone of Jordan","Rare FCR Ring"],
+  mosaic:["Rare +Martial Arts IAS Gloves","Myrmidon Greaves","Mara's Kaleidoscope","Raven Frost","Rare FCR Ring"],
+  energy:["Magefist","Sandstorm Trek","Crafted Caster Amulet","The Stone of Jordan","The Stone of Jordan"]
+};
+const PROFILE_EXCEPTIONS = [
+  [/Lightning Fury|Plague Javelin/,"java"],[/Strafe|Physical Multishot/,"bow"],
+  [/Freezing Arrow|Exploding Arrow|Demon Machine/,"elementalBow"],
+  [/Smiter/,"smite"],[/Kicksin/,"kicks"],[/Mosaic/,"mosaic"],
+  [/Poison Nova|Trang-Oul/,"poison"],[/Infinity Nova/,"energy"],
+  [/Trapsin|Blade Fury|Echoing Strike|Eldritch Blast/,"caster"]
+];
+const SUMMONS = ["summon"];
+const BUILDS=BUILD_ROWS.map(([cls,name,tag,skills,style,trade,farm,...core])=>{
+  const profile=PROFILE_EXCEPTIONS.find(([pattern])=>pattern.test(name))?.[1] ??
+    (tag==="physical"||tag.endsWith("melee")?"attack":"caster");
+  const isAttack=["attack","java","bow","elementalBow","smite","kicks","mosaic"].includes(profile);
+  const ranged=profile==="java"||profile.toLowerCase().includes("bow");
+  const element=tag.split("-")[0]==="energy"?"lightning":tag.split("-")[0];
+  const mercWeapon=(tag==="lightning"||tag==="lightning-cast"||tag==="fire"||tag==="energy")&&name!=="Self-wield Infinity Nova" ? "Infinity" :
+    isAttack||SUMMONS.includes(tag)?"The Reaper's Toll":"Insight";
+  const merc=SUMMONS.includes(tag)||isAttack?"Act II Might":"Act II Holy Freeze or Prayer";
+  const tree=cls==="Amazon"&&profile!=="java"?"Bow and Crossbow":
+    cls==="Assassin"&&profile==="mosaic"?"Martial Arts":
+    cls==="Druid"&&isAttack?"Shape Shifting":cls==="Druid"&&tag==="summon"?"Summoning":
+    cls==="Necromancer"&&tag==="summon"?"Summoning":
+    cls==="Sorceress"&&["cold","fire"].includes(element)?(element==="cold"?"Cold Skills":"Fire Skills"):
+    cls==="Warlock"&&tag==="summon"?"Demon":cls==="Warlock"&&/Echoing|Blades|Cleave|Eldritch/.test(name)?"Eldritch":BUILD_SKILLERS[cls];
+  const skiller=tree+" Grand Charm ("+cls+")";
+  const sunder=SUNDER[element];
+  const gear=core.map((row,index)=>{
+    const slots=row.split(";");
+    const extras=index===0?BUILD_PROFILES[profile]:index===1?
+      [profile==="poison"?"Trang-Oul's Claws":isAttack?"Laying of Hands":"Trang-Oul's Claws",isAttack?"Goblin Toe":"Sandstorm Trek","Mara's Kaleidoscope",isAttack?"Raven Frost":"Bul-Kathos' Wedding Band","Rare Resistance Ring"]:
+      [name.includes("Trang-Oul")?"Trang-Oul's Claws":isAttack?"Rare IAS Gloves":"Magefist","Rare Resistance Boots","Rare Skills Amulet","Rare Resistance Ring","Rare Resistance Ring"];
+    if(name.includes("Trang-Oul")) extras[0]="Trang-Oul's Claws";
+    if(profile==="kicks") extras[1]=index===0?"Upgraded Gore Rider":"Myrmidon Greaves";
+    const swap=index<2?["Call to Arms","Spirit"]:["Teleport Charges Staff",""];
+    return [...slots,...extras,...swap,skiller,cls+" Hellfire Torch","Annihilus",
+      sunder?(index===0?"Renewed "+sunder:index===1?sunder:""):"",
+      index===0?mercWeapon:index===1?"Obedience":"Insight",
+      index===0?"Fortitude":"Treachery",index===0?"Andariel's Visage":index===1?"Vampire Gaze":"Tal Rasha's Horadric Crest"];
+  });
+  return {cls,name,tag,style,trade,farm,skills:skills.split(", "),profile,isAttack,ranged,element,gear,merc};
+});
+
+const WORD_NAMES=new Set(WORDS.map(word=>word.name));
+function itemType(name, data) {
+  if (ITEM_TYPES.includes(data.custom[name])) return data.custom[name];
+  if (WORD_NAMES.has(name)) return "Runeword";
+  if (/^(Trang-Oul|Tal Rasha|Laying of Hands|Guillaume)/.test(name)) return "Set";
+  if (/^Rare|^Teleport Charges/.test(name)) return "Rare";
+  if (/^Magic/.test(name)) return "Magic";
+  if (/^Crafted/.test(name)) return "Crafted";
+  if (/Charm|Torch|Annihilus|^Renewed|Flame Rift|Cold Rupture|Black Cleft|Bone Break|Rotting Fissure|Crack of the Heavens/.test(name)) return "Charm";
+  if (name==="Myrmidon Greaves") return "Normal";
+  return "Unique";
+}
+const LEGACY_ITEMS=["Andariel's Visage","Eschuta's Temper","Razortail","Death's Fathom","Homunculus","War Traveler","Stormshield","Dracul's Grasp","Andariel's Visage"];
+const ALL_RECOMMENDED = [...new Set([...BUILDS.flatMap(build=>build.gear.flat()),...WORDS.map(w=>w.name),...LEGACY_ITEMS].filter(Boolean))].sort();
+const ITEM_BUILD_INDEX = new Map(ALL_RECOMMENDED.map(name=>[name,BUILDS.filter(build=>build.gear.some(tier=>tier.includes(name)))]));
+function itemUses(name) {
+  if(RUNES.includes(name)){
+    const recipes=new Set(WORDS.filter(word=>word.runes.includes(name)).map(word=>word.name));
+    return BUILDS.filter(build=>build.gear.some(tier=>tier.some(item=>recipes.has(item))));
+  }
+  return ITEM_BUILD_INDEX.get(name)||[];
+}
+
+</script>
+<script>
+const CLOUD_KEY="d2r-cloud-v2";
+class CloudSync {
+  constructor(getData, applyData, onStatus) {
+    this.getData=getData;
+    this.applyData=applyData;
+    this.onStatus=onStatus;
+    this.message="Cloud sync is disconnected.";
+    this.pending=Promise.resolve();
+    try {
+      const saved=JSON.parse(localStorage.getItem(CLOUD_KEY));
+      if(saved&&saved.url&&saved.session?.user?.id) {
+        this.config={url:saved.url,key:saved.key};
+        this.session=saved.session;
+        this.base=saved.base;
+      }
+    } catch {}
+  }
+  status(message){this.message=message;this.onStatus(message);}
+  persist(){
+    if(!this.session){localStorage.removeItem(CLOUD_KEY);return;}
+    localStorage.setItem(CLOUD_KEY,JSON.stringify({...this.config,session:this.session,base:this.base}));
+  }
+  async request(path, {body, method="GET", token, prefer}={}) {
+    const headers={apikey:this.config.key};
+    if(token)headers.Authorization="Bearer "+token;
+    if(body!==undefined)headers["Content-Type"]="application/json";
+    if(prefer)headers.Prefer=prefer;
+    const response=await fetch(this.config.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error(response.status===401?"Session expired or sign-in failed.":`Supabase request failed (${response.status}).`);
+    return response.status===204?null:response.json();
+  }
+  serial(action){
+    this.pending=this.pending.then(action).catch(error=>this.status(error.message+" Local collection is saved on this device."));
+    return this.pending;
+  }
+  signIn(url,key,email,password) {
+    return this.serial(async()=>{
+      const host=new URL(url.trim());
+      if(host.protocol!=="https:"||!host.hostname.endsWith(".supabase.co")||host.username||host.password||host.port)throw Error("Enter your hosted Supabase project URL.");
+      if(!key.trim().startsWith("sb_publishable_")){
+        const claims=key.trim().split(".")[1];
+        let role;
+        try{role=JSON.parse(atob(claims.replace(/-/g,"+").replace(/_/g,"/"))).role;}catch{}
+        if(role!=="anon")throw Error("Use a publishable or legacy anon key.");
+      }
+      const previous=this.config;
+      this.config={url:host.origin,key:key.trim()};
+      let incoming;
+      try{
+        incoming=await this.request("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}});
+      }catch(error){this.config=previous;throw error;}
+      if(this.session?.user.id!==incoming.user.id||previous?.url!==host.origin)this.base=null;
+      this.session=incoming;
+      this.persist();
+      await this.exchange();
+    });
+  }
+  async token(){
+    if(this.session.expires_at>Date.now()/1000+60)return this.session.access_token;
+    this.session=await this.request("/auth/v1/token?grant_type=refresh_token",{
+      method:"POST",body:{refresh_token:this.session.refresh_token}
+    });
+    this.persist();
+    return this.session.access_token;
+  }
+  resume(){return this.session?this.sync():Promise.resolve();}
+  schedule(){
+    if(!this.session)return;
+    clearTimeout(this.timer);
+    this.timer=setTimeout(()=>void this.sync(),750);
+  }
+  sync(mode){return this.serial(()=>this.exchange(mode));}
+  async exchange(mode){
+    if(!this.session){this.status("Sign in to sync.");return;}
+    this.status("Checking the cloud collection…");
+    const token=await this.token();
+    const id=this.session.user.id;
+    const endpoint="/rest/v1/d2r_collections";
+    const filter="?user_id=eq."+encodeURIComponent(id);
+    const [remote]=await this.request(endpoint+filter+"&select=revision,data",{token});
+    const snapshot=this.getData();
+    const same=(a,b)=>canonicalJson(a)===canonicalJson(b);
+    const remoteData=remote&&normalize(remote.data);
+    const localChanged=this.base ? !same(snapshot,this.base.data) : !same(snapshot,normalize());
+    const remoteChanged=remote&&remote.revision!==this.base?.revision;
+    if(remote&&mode!=="push"&&(mode==="pull"||!localChanged)){
+      if(!same(snapshot,remoteData)&&!this.applyData(remoteData))throw Error("Could not save the cloud collection locally.");
+    } else if (mode==="pull"&&!remote) {
+      this.status("There is no cloud collection yet.");
+      return;
+    } else if (remote&&same(snapshot,remoteData)) {
+      // Both devices already have identical data.
+    } else if(remote&&remoteChanged&&mode!=="push"){
+      this.status("Both copies have data or changes. Export a backup and choose which copy to keep.");
+      return;
+    } else {
+      const row={data:snapshot,revision:(remote?.revision||0)+1};
+      const saved=remote ?
+        await this.request(endpoint+filter+"&revision=eq."+remote.revision,{token,method:"PATCH",body:row,prefer:"return=representation"}) :
+        await this.request(endpoint,{token,method:"POST",body:{...row,user_id:id},prefer:"return=representation"});
+      if(!saved?.length)throw Error("Cloud changed during sync. Sync again to review both copies.");
+      this.base={revision:row.revision,data:snapshot};
+      this.persist();
+      this.status("Collection synced.");
+      return;
+    }
+    this.base={revision:remote.revision,data:remoteData};
+    this.persist();
+    this.status("Collection synced.");
+  }
+  signOut(){
+    return this.serial(async()=>{
+      clearTimeout(this.timer);
+      try {
+        if(this.session)await this.request("/auth/v1/logout",{method:"POST",token:this.session.access_token});
+      }finally{
+        this.session=null;
+        this.base=null;
+        this.config=null;
+        this.persist();
+        this.status("Signed out. The local collection is available.");
+      }
+    });
+  }
+}
+function canonicalJson(value){
+  return JSON.stringify(value,(_key,entry)=>record(entry)?
+    Object.fromEntries(Object.keys(entry).sort().map(key=>[key,entry[key]])):entry);
+}
+
+</script>
+<script>
+const main=document.getElementById("main"), nav=document.getElementById("nav");
+const TABS=["Dashboard","Character Builds","Item Collection","Rune Inventory","Runewords","Base Inventory","Wishlist","Settings"];
+const $=(selector,root=document)=>root.querySelector(selector);
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const card=(html,extra="")=>`<article class="card ${extra}">${html}</article>`;
+const option=(value,current,label=value)=>`<option value="${esc(value)}"${value===current?" selected":""}>${esc(label)}</option>`;
+const options=(values,current)=>values.map(v=>option(v,current)).join("");
+const field=(label,content)=>`<label>${label}${content.replace(/^<(input|select|textarea)\b/, `<$1 aria-label="${esc(label)}"`)}</label>`;
+const select=(key,values,current)=>`<select data-filter="${key}">${options(values,current)}</select>`;
+const search=current=>field("Search",`<input type="search" data-filter="q" value="${esc(current)}" placeholder="Search…">`);
+const tabLink=(tab,label)=>`<button data-tab="${tab}">${label}</button>`;
+const list=entries=>`<ul>${entries.map(entry=>`<li>${esc(entry)}</li>`).join("")}</ul>`;
+const detail=(title,body)=>`<details><summary>${title}</summary>${body}</details>`;
+const matches=(q,...words)=>words.join(" ").toLowerCase().includes(q.trim().toLowerCase());
+const progressBar=(value,label)=>`<progress value="${value}" max="100" aria-label="${esc(label)}"></progress><small>${value}%</small>`;
+let state=normalize();
+let bootError="";
+try {state=normalize(JSON.parse(localStorage.getItem(KEY)));} catch {bootError="Saved collection could not be read. Export or import a backup in Settings.";}
+let initialTab;
+try {initialTab=decodeURIComponent(location.hash.slice(1));} catch {}
+let tab=TABS.includes(initialTab)?initialTab:"Dashboard";
+let filters={},notice=bootError;
+const clouds=new CloudSync(()=>state,data=>{if(!save(data,false))return false;render();return true;},message=>{
+  const output=$("#cloud-status");
+  if(output) output.textContent=message;
+});
+function save(next=state, sync=true) {
+  try {
+    localStorage.setItem(KEY,JSON.stringify(next));
+    state=next;
+    if(sync) clouds.schedule();
+    return true;
+  } catch {
+    notice="Local saving failed. Check browser storage and export a backup.";
+    status();
+    return false;
+  }
+}
+function status() {const output=$("#notice");if(output)output.textContent=notice;}
+function show(message){notice=message;status();}
+function allItems(){return [...new Set([...ALL_RECOMMENDED,...Object.keys(state.custom),...Object.keys(state.quantities),...Object.keys(state.wish).filter(name=>!RUNES.includes(name))])].sort((a,b)=>a.localeCompare(b));}
+function availableBases(word){return state.bases.filter(base=>baseMatches(word,base));}
+function missingRunes(word){return shortages(word.runes,state.r);}
+function ready(word){return !missingRunes(word).length&&availableBases(word).length>0;}
+function buildsUsing(name){
+  const recommended=new Set(itemUses(name));
+  return BUILDS.filter(build=>recommended.has(build)||Object.values(state.equipped[build.name]||{}).includes(name));
+}
+function usesLabel(name){return buildsUsing(name).map(build=>build.name);}
+function relevant(name){return buildsUsing(name).some(b=>!filters.cls||filters.cls==="All"||b.cls===filters.cls);}
+const classFilter=()=>field("Class",select("cls",["All",...CLASS_NAMES],filters.cls||"All"));
+const metric=(title,value,link)=>card(`<h3>${title}</h3><div class="metric">${value}</div>${tabLink(link,"View")}`);
+function dashboard(){
+  const items=allItems(), owned=items.filter(name=>state.quantities[name]>0);
+  const collection=items.length?Math.round(100*owned.length/items.length):0;
+  const priority=Object.keys(state.wish).filter(n=>state.wish[n]>0).sort((a,b)=>state.wish[b]-state.wish[a]||itemUses(b).length-itemUses(a).length);
+  const top=BUILDS.map(b=>[b,progress(b,state)]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return [
+    card(`<h3>Collection Progress</h3>${progressBar(collection,"Collection progress")}<p>${owned.length} of ${items.length} catalog entries</p>`),
+    metric("Owned item copies",owned.reduce((sum,n)=>sum+state.quantities[n],0),"Item Collection"),
+    metric("Total runes",RUNES.reduce((sum,n)=>sum+(state.r[n]||0),0),"Rune Inventory"),
+    metric("Runewords ready to make",WORDS.filter(ready).length,"Runewords"),
+    card(`<h3>Most complete builds</h3>${top.map(([b,n])=>`<div class="line"><span>${esc(b.name)}</span><strong>${n}%</strong></div>`).join("")}${tabLink("Character Builds","Browse builds")}`),
+    card(`<h3>Priority wishlist</h3>${priority.length?list(priority.slice(0,6)):"<p>No wishlist entries.</p>"}${tabLink("Wishlist","Open wishlist")}`),
+    card(`<h3>Missing gear</h3><p>${items.length-owned.length} catalog entries are missing.</p>${list([...items].filter(n=>!state.quantities[n]&&itemUses(n).length).sort((a,b)=>itemUses(b).length-itemUses(a).length).slice(0,6))}`)
+  ].join("");
+}
+function gearList(build,tier) {
+  return build.gear[tier].map((item,i)=>item?`<div class="slot"><small>${BUILD_SLOTS[i]}</small><span class="${itemType(item,state)}">${esc(item)} <small>${state.quantities[item]||0} owned</small></span></div>`:"").join("");
+}
+function gearEditor(build){
+  const current=state.equipped[build.name]||{};
+  const unowned=shortages(Object.values(current),state.quantities);
+  const warning=unowned.length?`<p class="bad">Equipped copies missing from collection · ${esc(unowned.map(([name,n])=>n+" × "+name).join(", "))}</p>`:"";
+  return warning+BUILD_SLOTS.map((slot,i)=>{
+    const entries=[...new Set([...build.gear.map(tier=>tier[i]),...allItems().filter(name=>state.quantities[name]>0),current[slot]].filter(Boolean))];
+    return `<label class="slot">${slot}<select data-build="${esc(build.name)}" data-slot="${slot}">${option("",current[slot]||"","Empty")}${options(entries,current[slot])}</select></label>`;
+  }).join("");
+}
+const STAT_KEYS=["FCR","FHR","IAS","FBR","Fire Resist","Cold Resist","Lightning Resist","Poison Resist","Damage Reduction","Crushing Blow","Deadly Strike","Life Leech","Mana Leech","Magic Find","Enemy Resist Reduction","Skill Damage"];
+const TARGET_CAST={Amazon:68,Assassin:65,Barbarian:105,Druid:99,Necromancer:75,Paladin:75,Sorceress:105,Warlock:75};
+const MP_STATS={"Tal Rasha's Horadric Crest":{},"Heart of the Oak":{FCR:40},"Crescent Moon":{IAS:20},"Stealth":{FCR:25,FHR:25},"Enigma":{},"Harlequin Crest":{"Damage Reduction":10,"Magic Find":50},"Arachnid Mesh":{FCR:20},"Magefist":{FCR:20},"Trang-Oul's Claws":{FCR:20},"Razortail":{},"Griffon's Eye":{FCR:25},"Rhyme":{FBR:40},"Fortitude":{FCR:25},"The Stone of Jordan":{},"Raven Frost":{},"War Traveler":{},"Skin of the Vipermagi":{FCR:30},"White":{FCR:20},"Void":{FCR:40},"Andariel's Visage":{IAS:20},"Highlord's Wrath":{IAS:20},"Laying of Hands":{IAS:20},"Gore Rider":{"Deadly Strike":15,"Crushing Blow":15},"Guillaume's Face":{FHR:30,"Deadly Strike":15,"Crushing Blow":35}};
+const BENCH_SLOTS=BUILD_SLOTS.slice(0,10);
+function gearDelta(build,stat){
+  const current=state.equipped[build.name]||{};
+  const recommended=build.gear[0];
+  const known=item=>MP_STATS[item]?.[stat]??0;
+  return BENCH_SLOTS.reduce((sum,slot,i)=>sum+known(recommended[i])-known(current[slot]),0);
+}
+function calcModes(build) {
+  const blockOffHand=build.gear[0][2] && !["mosaic"].includes(build.profile) && build.cls!=="Barbarian";
+  const forms=build.cls==="Druid"?["Human","Werewolf","Werebear"]:build.cls==="Necromancer"?["Human","Vampire"]:["Human"];
+  const defaults={form:build.tag==="vampire"?"Vampire":build.name.includes("Werewolf")?"Werewolf":build.name.includes("Werebear")?"Werebear":"Human",
+    cast:build.name==="Lightning / Chain Lightning"?"Lightning / Chain Lightning":"Standard",
+    block:!blockOffHand?"No block":build.cls==="Paladin"?"Holy Shield":"Shield",
+    weapon:["Wind Tornado","Fire Elemental","Summon Zoo"].includes(build.name)?"One-handed swing":"Standard",
+    iasTable:"",iasName:"",iasAnimation:"Custom or external",wsm:"0",skillSpeed:"0"};
+  const groups={form:forms,cast:build.cls==="Sorceress"?["Standard","Lightning / Chain Lightning"]:["Standard"],
+    block:["No block","Shield",...(build.cls==="Paladin"?["Holy Shield"]:[])],
+    weapon:build.cls==="Paladin"?["Standard","Spear or staff"]:["Amazon","Druid"].includes(build.cls)?["Standard","One-handed swing"]:["Standard"]};
+  return {groups,values:{...defaults,...state.calc[build.name]}};
+}
+function getTable(build,stat){
+  const special=SPECIAL_BREAKPOINTS;
+  const config=calcModes(build).values;
+  if(stat==="IAS"){
+    if(config.iasTable)return parseIasTable(config.iasTable);
+    if(own(IAS_ANIMATIONS,config.iasAnimation)){
+      const wsm=Number(config.wsm),skillSpeed=Number(config.skillSpeed);
+      if(Number.isFinite(wsm)&&Number.isFinite(skillSpeed))return singleWeaponIas(IAS_ANIMATIONS[config.iasAnimation],wsm,skillSpeed);
+    }
+    if(build.name==="Enchant Demon Machine"&&(!state.equipped[build.name]?.["Main Hand"]||state.equipped[build.name]["Main Hand"]==="Demon Machine"))return special.demonMachine;
+    return null;
+  }
+  if(stat==="FBR"&&config.block==="No block")return null;
+  if (build.cls==="Sorceress"&&config.cast==="Lightning / Chain Lightning"&&stat==="FCR") return special.lightning;
+  if(config.form==="Vampire")return stat==="FCR"?special.vampireCast:stat==="FHR"?special.vampireRecovery:null;
+  if(config.block==="Holy Shield"&&stat==="FBR")return special.holyShield;
+  if(config.form==="Werewolf"||config.form==="Werebear"){
+    const form=config.form.toLowerCase();
+    const suffix={FHR:"Recovery",FBR:"Block",FCR:"Cast"}[stat];
+    return special[form+suffix];
+  }
+  if(build.cls==="Paladin"&&config.weapon==="Spear or staff"&&stat==="FHR")return special.paladinSpearRecovery;
+  if(build.cls==="Druid"&&config.weapon==="One-handed swing"&&stat==="FHR")return special.druidSwingRecovery;
+  if(build.cls==="Amazon"&&config.weapon==="One-handed swing"&&stat==="FBR")return special.amazonSwingBlock;
+  return BREAKPOINTS[build.cls][stat];
+}
+function statReadout(build,stat){
+  const value=state.stats[build.name]?.[stat]??0;
+  const table=getTable(build,stat);
+  const config=calcModes(build).values;
+  let target=stat==="FCR"?(config.cast==="Lightning / Chain Lightning"?117:config.form==="Vampire"?48:config.form==="Werebear"?63:config.form==="Werewolf"?60:TARGET_CAST[build.cls]):
+    stat==="FHR"?table?.[Math.min(5,table.length-1)]?.[0]:
+    stat==="IAS"&&table?table.at(-1)[0]:
+    stat.endsWith("Resist")?75:stat==="Crushing Blow"&&build.profile==="smite"?40:undefined;
+  if(stat==="FCR"&&!table)target=undefined;
+  const result=table?breakpoint(table,value):null;
+  const delta=gearDelta(build,stat);
+  return `${value}%${result?.current?` · ${result.current[1]} frames`:""}${result?.next?` · next ${result.next[0]}% (+${result.missing}%)`:result?.current?" · fastest listed":""}${target!==undefined?` · target ${target}%`:""}${delta?` · known gear Δ ${delta>0?"+":""}${delta}%`:""}`;
+}
+function calculator(build){
+  const slug=build.cls.toLowerCase();
+  const {groups,values}=calcModes(build);
+  const animations=Object.keys(IAS_ANIMATIONS).filter(name=>name.startsWith(build.cls));
+  const modes=Object.entries(groups).filter(([,opts])=>opts.length>1).map(([key,opts])=>field(
+    {form:"Form",cast:"Cast animation",block:"Block mode",weapon:"Weapon animation"}[key],
+    `<select data-calc="${key}" data-build="${esc(build.name)}">${options(opts,values[key])}</select>`)).join("");
+  return `<p>Enter the effective totals from your loadout. Known gear deltas cover fixed bonuses on supported items. Rolls, sockets, off-set equipment, and buffs belong in your totals.</p>
+    <div class="fields">${modes}</div>
+    <div class="fields">${STAT_KEYS.map(stat=>field(stat,`<input type="number" step="1" value="${state.stats[build.name]?.[stat]??0}" data-stat="${stat}" data-build="${esc(build.name)}"><output data-stat-result="${stat}">${esc(statReadout(build,stat))}</output>`)).join("")}</div>
+    <p>Cast frames measure animation speed. Skill-specific cooldowns still apply.</p>
+    <p>${build.name==="Enchant Demon Machine"?"The preset assumes the unupgraded Demon Machine and ordinary shots at normal animation speed. ":""}For other IAS setups, select the exact skill, weapon base, off hand, auras and form in the <a target="_blank" rel="noopener" href="https://warren1001.github.io/IAS_Calculator/">attack-speed calculator</a>. <a target="_blank" rel="noopener" href="https://d2r.org/tools/breakpoints/${slug}">Weapon-dependent animation references</a>.</p>
+    ${animations.length?`<div class="fields">
+    ${field("Single-weapon IAS animation",`<select data-calc="iasAnimation" data-build="${esc(build.name)}">${options(["Custom or external",...animations],values.iasAnimation)}</select>`)}
+    ${field("Base weapon speed (WSM)",`<input type="number" min="-60" max="40" data-calc="wsm" data-build="${esc(build.name)}" value="${esc(values.wsm)}">`)}
+    ${field("Effective skill IAS (SIAS)",`<input type="number" min="-85" max="150" data-calc="skillSpeed" data-build="${esc(build.name)}" value="${esc(values.skillSpeed)}">`)}
+    </div><p>Enter weapon and off-weapon IAS together in the IAS field above. Enter aura, skill and slowing effects as signed effective skill IAS here. A saved verified table overrides the single-weapon calculation.</p>`:""}
+    <div class="fields">${field("IAS setup label",`<input data-calc="iasName" data-build="${esc(build.name)}" value="${esc(values.iasName)}" placeholder="Skill / weapon / buffs" maxlength="160">`)}
+    ${field("Verified IAS table (IAS:frames)",`<input data-calc="iasTable" data-build="${esc(build.name)}" value="${esc(values.iasTable)}" placeholder="0:12, 8:11" maxlength="1000">`)}</div>`;
+}
+const UTILITY={
+  Amazon:"Add Pierce, Penetrate or a Valkyrie as appropriate. For javelins, allocate spare points to lightning or poison synergies.",
+  Assassin:"Plan one point each in the appropriate Shadow utility skills. Choose Burst of Speed or Fade per gear and cover Dragon Flight or Dragon Talon where the build uses them.",
+  Barbarian:"Reserve a point each for Battle Command and useful passives. For Find Item runs, invest in Find Potion and put spare points into Find Item.",
+  Druid:"Add a single Oak Sage, Grizzly or movement utility where useful. Prioritize the active form and its life bonus on shapeshifters.",
+  Necromancer:"Reserve a point for the relevant curse and prerequisites. Summoners add Clay Golem, Golem Mastery, Summon Resist and Revive as needed.",
+  Paladin:"Add a point in Holy Shield where applicable and budget for aura prerequisites. Stop investing in Conviction once the intended effective level is reached.",
+  Sorceress:"Reserve a point each for Teleport and Static Field. Add Cold Mastery as needed on cold builds and Energy Shield for the Nova variant.",
+  Warlock:"Allow for prerequisites and utility such as a bound demon where the guide calls for it. Hex Purge uses leftover points in Echoing Strike; physical Echoing Strike adds Bind Demon and Levitation Mastery after the core skills."
+};
+function buildCard(build){
+  const percent=progress(build,state);
+  const shortage=shortages(build.gear[0],state.quantities);
+  const progression=build.cls==="Warlock"?"Level with Ring of Fire or Miasma Bolt. Make Authority when available and use a Vigilance grimoire for two-handed setups. Respec once the core skill and supporting gear are ready.":build.isAttack?"Use the first usable budget weapon or higher-damage rare early. Add resistance armor in Nightmare and verify attack speed before replacing the weapon.":"Start with Stealth and a class skill weapon. In Nightmare add Lore and a class-appropriate shield or off hand. Upgrade the core slots as bases and runes drop.";
+  const stats=build.profile==="energy"?"Strength and Dexterity for gear, some Vitality for safety, then Energy.":"Strength for gear, Dexterity for gear or deliberate max block, then Vitality. Leave Energy at base unless early mana requires a temporary investment.";
+  const socket=build.isAttack?"Meet the weapon-specific breakpoint before using a 15% IAS jewel. Consider Shael in eligible uniques or Um in armor/helm for resistances.":"Cover Hell resistances with Um or a resistance jewel. Use a matching Rainbow Facet only where the build benefits from that elemental or poison modifier.";
+  return card(`<small>${build.cls}</small><h3>${esc(build.name)}</h3>${progressBar(percent,"Best in Slot collection progress")}
+    <p>${esc(build.style)}</p><p class="muted">${esc(build.trade)}</p><p><strong>Farming</strong> · ${esc(build.farm)}</p>
+    ${detail("Best in Slot",gearList(build,0)+`<p>${shortage.length?"Missing · "+esc(shortage.map(([n,v])=>v+" × "+n).join(", ")):"All recommended copies owned."}</p>`)}
+    ${detail("Alternative endgame",gearList(build,1))}
+    ${detail("Budget and progression",`<p>${esc(progression)}</p>`+gearList(build,2))}
+    ${detail("Skills and stat points",`<p>${esc(SKILL_PLANS[build.name]||build.skills.join(" → "))}</p><p>${esc(UTILITY[build.cls])}</p><p>${esc(stats)}</p>`)}
+    ${detail("Mercenary, charms and sockets",`<p>${esc(build.merc)} · ${esc(build.gear[0].slice(-3).join(", "))}. An Insight setup can help during progression.</p><p>Use a class skiller, class Hellfire Torch, and Annihilus as available. Fill gaps with life and resistance small charms. Use a matching Sunder when immunity coverage warrants its penalty.</p><p>${esc(socket)} Aim for capped Hell resistances, especially lightning and fire.</p>`)}
+    <details data-panel="gear" data-build="${esc(build.name)}"><summary>Equipped items</summary></details>
+    <details data-panel="calculator" data-build="${esc(build.name)}"><summary>Breakpoints and gear calculator</summary></details>
+    <a target="_blank" rel="noopener" href="https://www.icy-veins.com/d2/${build.cls.toLowerCase()}-class-and-builds">Class guides</a>
+    ${WARLOCK_GUIDES[build.name]?` · <a target="_blank" rel="noopener" href="https://www.icy-veins.com/d2/${WARLOCK_GUIDES[build.name]}">Variant guide</a>`:""}`);
+}
+function editableCount(name,value,key){
+  return `<div class="line"><button data-adjust="${key}" data-name="${esc(name)}" data-by="-1" aria-label="Remove one ${esc(name)}" ${value?"":"disabled"}>−</button>
+    <input type="number" min="0" max="999999" step="1" value="${value}" data-count="${key}" data-name="${esc(name)}" aria-label="${esc(name)} quantity">
+    <button data-adjust="${key}" data-name="${esc(name)}" data-by="1" aria-label="Add one ${esc(name)}">+</button></div>`;
+}
+function wishSelect(name){
+  return `<select data-wish="${esc(name)}" aria-label="${esc(name)} priority">${["Off wishlist","Low","Normal","High"].map((label,i)=>option(i,state.wish[name]||0,label)).join("")}</select>`;
+}
+function itemCard(name){
+  const type=itemType(name,state),use=usesLabel(name);
+  return card(`<small>${type}</small><h3 class="${type}">${esc(name)}</h3>
+    <label><input type="checkbox" data-owned="${esc(name)}" ${state.quantities[name]?"checked":""}> Owned</label>
+    ${editableCount(name,state.quantities[name]||0,"quantities")}${wishSelect(name)}
+    ${detail("Rolls and build use",`<label>Rolls / notes, one copy per line<textarea data-roll="${esc(name)}" rows="3">${esc(state.rolls[name]||"")}</textarea></label><p>${use.length?`Used by ${use.length} builds · ${esc(use.join(", "))}`:"No linked build recommendations."}</p>`)}`);
+}
+const WISH_PRIORITIES=["All","High","Normal","Low"];
+function wishlist(){
+  const p=WISH_PRIORITIES.indexOf(filters.priority||"All");
+  const names=Object.keys(state.wish).filter(name=>state.wish[name]>0&&matches(filters.q||"",name)&&
+    (p===0||state.wish[name]===4-p)&&(!filters.cls||filters.cls==="All"||relevant(name)));
+  return names.sort((a,b)=>state.wish[b]-state.wish[a]||itemUses(b).length-itemUses(a).length||a.localeCompare(b))
+    .map(name=>RUNES.includes(name)?runeCard(name):itemCard(name)).join("");
+}
+function runeCard(name){
+  const linked=WORDS.filter(word=>word.runes.includes(name));
+  return card(`<h3>${name}</h3>${editableCount(name,state.r[name]||0,"r")}${wishSelect(name)}
+    ${detail("Recipes and build use",`<p>${esc(linked.map(w=>w.name).join(", "))}</p><p>${esc(usesLabel(name).join(", "))}</p>`)}`);
+}
+function cube(){
+  const target=filters.rune||"Sol";
+  const plan=cubePlan(target,state.r,state.gems);
+  const immediate=RUNES.map((_,i)=>runeRecipe(i)).filter(r=>r&&(state.r[r.from]||0)>=r.amount&&(!r.gem||state.gems[r.gem]>0));
+  const fun=r=>`${r.amount} × ${r.from}${r.gem?" + 1 "+r.gem:""} → ${r.to}`;
+  return card(`<h3>Horadric Cube</h3><div class="toolbar">${field("Make one extra rune",select("rune",RUNES.slice(1),target))}</div>
+    ${plan?list(plan.steps.map(({recipe,times})=>`${times} × (${fun(recipe)})`)):"<p>More runes or gems are needed to make this target.</p>"}
+    <button data-cube="${target}" ${plan?"":"disabled"}>Apply planned upgrades</button>
+    ${detail("Upgrades available now",immediate.length?list(immediate.map(fun)):"<p>No one-step upgrades available.</p>")}
+    ${detail("Gem inventory",`<div class="fields">${GEMS.map(name=>field(name,`<input type="number" min="0" max="999999" value="${state.gems[name]||0}" data-count="gems" data-name="${name}">`)).join("")}</div>`)}
+  `,"wide");
+}
+function wordStats(word){
+  const variants={
+    "Spirit":{label:"Shield",remove:/lightning damage|cold damage|poison damage|Life stolen/i,add:["Cold Resist +35%","Lightning Resist +35%","Poison Resist +35%","Attacker takes damage of 14"]},
+    "Dream":{label:"Shield",remove:/Increase Maximum Life/i,add:["+50 Life"]},
+    "Dragon":{label:"Shield",remove:/Increase Maximum Mana/i,add:["+50 Mana"]},
+    "Phoenix":{label:"Shield",remove:/Ignore Target|Mana stolen|Deadly Strike/i,add:["+50 Life","+5% Maximum Lightning Resist","+10% Maximum Fire Resist"]},
+    "Fortitude":{label:"Body Armor",remove:/Minimum Damage|Attack Rating|Deadly Strike|Monster to Flee/i,add:["+15 Defense","Damage Reduced by 7","+5% Maximum Lightning Resist","Replenish Life +7"]}
+  };
+  if(!word.properties.length)return "<p>See game data reference.</p>";
+  const variant=variants[word.name];
+  const stats=list(word.properties);
+  if(!variant)return `<p>Reference base properties</p>${stats}`;
+  const alternate=list([...word.properties.filter(line=>!variant.remove.test(line)),...variant.add]);
+  return `<p>${["Dream","Dragon"].includes(word.name)?"Armor / helm reference properties":"Weapon reference properties"}</p>${stats}${detail(variant.label+" properties",alternate)}`;
+}
+function wordCard(word){
+  const missing=missingRunes(word);
+  const bases=availableBases(word);
+  return card(`<small>${esc(word.era)}</small><h3 class="Runeword">${esc(word.name)}</h3>
+    <p class="runeseq">${word.runes.join(" → ")}</p><p>Level ${word.level} minimum · ${word.runes.length} sockets</p>
+    <p>${esc(word.types.join(", "))}</p>
+    <p class="${missing.length?"bad":"green"}">${missing.length?"Missing · "+esc(missing.map(([n,x])=>x+" × "+n).join(", ")):"All runes available"}</p>
+    <p>${[...requirements(word.runes)].map(([n,x])=>`${n} ${state.r[n]||0}/${x}`).join(" · ")}</p>
+    <p class="${bases.length?"green":"muted"}">${bases.length?esc(bases.map(b=>b.name).join(", ")):"No matching empty base recorded"}${!missing.length&&bases.length?" · Ready to make":""}</p>
+    ${detail("Properties and recommended builds",wordStats(word)+ `<p>${esc(itemUses(word.name).map(b=>b.name).join(", ")||"No linked build recommendations.")}</p>`)}
+    <label><input type="checkbox" data-owned="${esc(word.name)}" ${state.quantities[word.name]?"checked":""}> Owned</label> ${wishSelect(word.name)}`);
+}
+const sourceLink=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+function settings(){
+  return card(`<h3>Backup and transfer</h3><p>Export a JSON snapshot for safekeeping or transfer to another device. Import replaces the active collection after confirmation.</p><button data-backup>Export JSON</button>
+    <p><label>Import JSON <input type="file" id="restore" accept="application/json,.json"></label></p>`)
+    + card(`<h3>Private cloud sync</h3><p>Connect your own Supabase project. Use the same private account on iPhone and PC.</p>
+    <form id="cloud-form" class="fields">
+    ${field("Project URL",`<input type="url" required name="url" value="${esc(clouds.config?.url)}" placeholder="https://project.supabase.co">`)}
+    ${field("Publishable or legacy anon key",`<input required name="key" value="${esc(clouds.config?.key)}" autocomplete="off">`)}
+    ${field("Email",'<input required name="email" type="email" autocomplete="username">')}
+    ${field("Password",'<input required name="password" type="password" autocomplete="current-password">')}
+    <button>Sign in</button></form>
+    <div class="toolbar"><button data-cloud="sync">Sync now</button><button data-cloud="pull">Use cloud copy</button><button data-cloud="push">Replace cloud copy</button><button data-cloud="out">Sign out</button></div>
+    <p>Conflict actions replace one copy. Export a backup first if you need to preserve both.</p>
+    <output id="cloud-status">${esc(clouds.message)}</output>`)
+    + card(`<h3>Sources</h3>
+      <p>${sourceLink("https://news.blizzard.com/en-gb/article/24316567/diablo-ii-resurrected-ladder-season-16","Blizzard patch 3.4 notes")} · ${sourceLink("https://news.blizzard.com/en-us/article/24243863/rain-annihilation-in-reign-of-the-warlock","Reign of the Warlock expansion notes")}</p>
+      <p>${sourceLink("https://d2r.org/runewords","Game-build 3.4.95032 runeword database")} · ${sourceLink("https://d2r.org/tools/breakpoints","Animation data")} · ${sourceLink("https://d2r.org/cube","Horadric Cube reference")}</p>
+      <p>${sourceLink("https://www.icy-veins.com/d2/warlock-class-and-builds","Icy Veins Warlock guides")} · ${sourceLink("https://www.buildfinder.online/d2r/builds/warlock","Patch 3.4 Warlock guide index")} · ${sourceLink("https://warren1001.github.io/IAS_Calculator/","Warren’s IAS calculator")}</p>
+      <p>Gear lists are offline-oriented targets. Verify the base, roll, sockets and skill-specific animation before spending rare runes.</p>`);
+}
+function baseInventory(){
+  return card(`<h3>Add a base</h3><form id="base-form" class="fields">
+    ${field("Item name",'<input required name="name" maxlength="100" placeholder="Monarch">')}
+    ${field("Base type",`<select name="kind">${options(Object.keys(BASE_KIND),"Shield")}</select>`)}
+    ${field("Sockets",'<input name="sockets" type="number" min="0" max="6" value="4" required>')}
+    ${field("Quality",'<select name="quality"><option>Normal</option><option>Superior</option></select>')}
+    ${field("Ethereal",'<input name="ethereal" type="checkbox">')}
+    ${field("Empty sockets",'<input name="empty" type="checkbox" checked>')}
+    ${field("Notes",'<input name="notes" maxlength="300" placeholder="Defense, staffmods, etc.">')}
+    <button>Add base</button></form><p>Record a grey normal or superior base. Socket count and base family determine recipe matches.</p>`,"wide")
+    + state.bases.map((b,i)=>card(`<h3>${esc(b.name)}</h3><p>${esc(b.kind)} · ${b.sockets} sockets · ${esc(b.quality)}${b.ethereal?" · Ethereal":""}${b.empty?"":" · Occupied"}</p>
+      <p>${esc(b.notes)}</p><button data-delete-base="${i}">Remove base</button>`)).join("");
+}
+function collectionToolbar(){
+  const cls=filters.cls||"All";
+  const builds=BUILDS.filter(b=>cls==="All"||b.cls===cls).map(b=>b.name);
+  return search(filters.q)+classFilter()+field("Build",select("build",["All",...builds],filters.build||"All"))
+    +field("Item type",select("type",["All",...ITEM_TYPES],filters.type||"All"))
+    +field("Collection",select("owned",["All","Owned","Missing"],filters.owned||"All"));
+}
+function toolbar(){
+  switch(tab){
+    case "Character Builds":return search(filters.q)+classFilter();
+    case "Item Collection":return collectionToolbar();
+    case "Wishlist":return search(filters.q)+classFilter()+field("Priority",select("priority",WISH_PRIORITIES,filters.priority||"All"));
+    case "Runewords":return search(filters.q)+field("Availability",select("words",["All","Runes ready","Ready to make","Missing runes","Missing base"],filters.words||"All"));
+    default:return "";
+  }
+}
+function content(){
+  switch(tab){
+    case "Dashboard":return dashboard();
+    case "Settings":return settings();
+    case "Base Inventory":return baseInventory();
+    case "Rune Inventory":return cube()+RUNES.map(runeCard).join("");
+    case "Wishlist":return wishlist();
+    case "Character Builds":return BUILDS.filter(b=>(!filters.cls||filters.cls==="All"||filters.cls===b.cls)&&matches(filters.q||"",b.name,b.style,b.cls)).map(buildCard).join("");
+    case "Runewords":return WORDS.filter(w=>{
+      const m=missingRunes(w),bases=availableBases(w);
+      return matches(filters.q||"",w.name,w.types,w.runes,w.properties)&&({
+        "Runes ready":!m.length,"Ready to make":!m.length&&bases.length,"Missing runes":m.length,"Missing base":!bases.length
+      }[filters.words]??true);
+    }).map(wordCard).join("");
+    case "Item Collection":return card(`<h3>Add a custom item</h3><form id="item-form" class="fields">
+      ${field("Item name",'<input required name="name" maxlength="100" placeholder="Rare ring, crafted gloves…">')}
+      ${field("Type",`<select name="type">${options(ITEM_TYPES,"Rare")}</select>`)}<button>Add item</button></form>`,"wide")
+      + allItems().filter(name=>matches(filters.q||"",name)&&
+        (!filters.cls||filters.cls==="All"||relevant(name))&&
+        (!filters.build||filters.build==="All"||buildsUsing(name).some(b=>b.name===filters.build))&&
+        (!filters.type||filters.type==="All"||filters.type===itemType(name,state))&&
+        (!filters.owned||filters.owned==="All"||(filters.owned==="Owned"?(state.quantities[name]||0)>0:!state.quantities[name])))
+        .map(itemCard).join("");
+  }
+}
+function renderResults(){
+  $("#results").innerHTML=content()||"<p>No entries match.</p>";
+}
+function render(){
+  nav.innerHTML=TABS.map(t=>`<button data-tab="${t}" ${t===tab?'aria-current="page"':""}>${t}</button>`).join("");
+  const controls=toolbar();
+  main.innerHTML=`<h2>${tab}</h2><output id="notice" role="status">${esc(notice)}</output>
+    <div class="toolbar" id="toolbar">${controls}</div><section id="results"></section>`;
+  renderResults();
+}
+function updateMap(key,name,value){
+  const next={...state,[key]:{...state[key],[name]:value}};
+  if(key==="quantities") next.owned={...state.owned,[name]:value>0};
+  return save(next);
+}
+function backup(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");
+  a.href=url;a.download="d2r-backup.json";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function restore(file){
+  try{
+    if(!file || file.size>5_000_000)throw Error();
+    const imported=JSON.parse(await file.text());
+    if(!record(imported)||!record(imported.r)||!record(imported.owned)||!record(imported.wish))throw Error();
+    if(confirm("Replace this collection with the imported backup?")&&save(normalize(imported))){render();show("Backup imported.");}
+  }catch{show("Invalid collection backup.");}
+}
+function switchTab(value){
+  if(!TABS.includes(value))return;
+  tab=value;filters={};notice="";history.replaceState(null,"","#"+encodeURIComponent(value));render();
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("button");if(!button)return;
+  const d=button.dataset;
+  if(d.tab)switchTab(d.tab);
+  if(d.adjust){
+    if(updateMap(d.adjust,d.name,count(Math.max(0,(state[d.adjust][d.name]||0)+Number(d.by))))) redrawResults();
+  }
+  if(d.cube){
+    const plan=cubePlan(d.cube,state.r,state.gems);
+    if(plan&&confirm("Apply these upgrades to the rune and gem inventories?")&&save({...state,r:plan.runes,gems:plan.gems})){
+      redrawResults();show("Cube upgrades applied.");
+    }
+  }
+  if(d.deleteBase!==undefined&&save({...state,bases:state.bases.filter((_,i)=>i!==Number(d.deleteBase))}))redrawResults();
+  if(d.backup!==undefined)backup();
+  if(d.cloud==="out")void clouds.signOut();
+  if(d.cloud==="sync")void clouds.sync();
+  if(d.cloud==="pull"&&confirm("Replace the collection on this device with the cloud copy?"))void clouds.sync("pull");
+  if(d.cloud==="push"&&confirm("Replace the cloud copy with the collection on this device?"))void clouds.sync("push");
+});
+function populatePanel(details) {
+  if(details.children.length>1)return;
+  const build=BUILDS.find(entry=>entry.name===details.dataset.build);
+  if(!build)return;
+  const body=document.createElement("div");
+  body.innerHTML=details.dataset.panel==="gear"?gearEditor(build):calculator(build);
+  details.append(body);
+}
+main.addEventListener("toggle",event=>{
+  if(event.target.open&&event.target.dataset.panel)populatePanel(event.target);
+},true);
+function redrawResults(){
+  const cards=[...$("#results").children];
+  const open=cards.map(card=>[...card.querySelectorAll("details")].map(d=>d.open));
+  const active=document.activeElement;
+  const focus=active?.dataset.name;
+  const operation=active?.dataset.by;
+  renderResults();
+  [...$("#results").children].forEach((card,i)=>card.querySelectorAll("details").forEach((d,j)=>{d.open=open[i]?.[j]||false;if(d.open&&d.dataset.panel)populatePanel(d);}));
+  if(focus){
+    const next=[...document.querySelectorAll("[data-name]")].find(el=>el.dataset.name===focus&&el.dataset.by===operation&&!el.disabled);
+    next?.focus({preventScroll:true});
+  }
+}
+main.addEventListener("input",event=>{
+  const el=event.target,d=el.dataset;
+  if(d.filter==="q"){filters.q=el.value;renderResults();}
+  if(d.stat!==undefined){
+    const build=BUILDS.find(b=>b.name===d.build);
+    if(!build || el.value==="")return;
+    if(updateMap("stats",d.build,{...state.stats[d.build],[d.stat]:Number(el.value)})){
+      const output=[...el.closest(".card").querySelectorAll("[data-stat-result]")].find(o=>o.dataset.statResult===d.stat);
+      output.textContent=statReadout(build,d.stat);
+    }
+  }
+});
+main.addEventListener("change",event=>{
+  const el=event.target,d=el.dataset;
+  if(d.filter&&d.filter!=="q"){
+    filters[d.filter]=el.value;
+    if(d.filter==="cls"&&tab==="Item Collection"){filters.build="All";$("#toolbar").innerHTML=toolbar();}
+    redrawResults();
+  }
+  if(d.count&&updateMap(d.count,d.name,count(el.value)))redrawResults();
+  if(d.owned&&updateMap("quantities",d.owned,el.checked?Math.max(1,state.quantities[d.owned]||0):0))redrawResults();
+  if(d.wish&&updateMap("wish",d.wish,Number(el.value)))redrawResults();
+  if(d.roll)updateMap("rolls",d.roll,el.value);
+  if(d.calc){
+    if(d.calc==="iasTable"&&el.value.trim()&&!parseIasTable(el.value)){show("Use sorted IAS:frames entries, such as 0:12, 8:11.");return;}
+    if(updateMap("calc",d.build,{...state.calc[d.build],[d.calc]:el.value}))redrawResults();
+  }
+  if(d.slot&&updateMap("equipped",d.build,{...state.equipped[d.build],[d.slot]:el.value}))redrawResults();
+  if(el.id==="restore")void restore(el.files[0]);
+});
+main.addEventListener("submit",event=>{
+  event.preventDefault();
+  const data=new FormData(event.target);
+  if(event.target.id==="item-form"){
+    const name=String(data.get("name")||"").trim();
+    if(!safeName(name)||allItems().some(item=>item.toLowerCase()===name.toLowerCase())){show("This item already exists or has no name.");return;}
+    if(updateMap("custom",name,data.get("type"))){
+      filters={q:name};render();show("Item added.");
+    }
+  }
+  if(event.target.id==="base-form"){
+    const base=Object.fromEntries(data);
+    base.name=base.name.trim();if(!base.name)return;
+    base.sockets=count(base.sockets);base.ethereal=data.has("ethereal");base.empty=data.has("empty");
+    if(save({...state,bases:[...state.bases,base]})){redrawResults();show("Base added.");}
+  }
+  if(event.target.id==="cloud-form"){
+    void clouds.signIn(data.get("url"),data.get("key"),data.get("email"),data.get("password"));
+    event.target.elements.password.value="";
+  }
+});
+window.addEventListener("storage",event=>{
+  if(event.key!==KEY||!event.newValue)return;
+  try{state=normalize(JSON.parse(event.newValue));render();}catch{}
+});
+window.addEventListener("online",()=>{if(clouds.session)void clouds.sync();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&clouds.session)void clouds.sync();});
+setInterval(()=>{if(!document.hidden&&navigator.onLine&&clouds.session)void clouds.sync();},25000);
+render();
+void clouds.resume();
+</script>
 </body>
-
 </html>
