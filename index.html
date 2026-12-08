@@ -1,0 +1,347 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>D2R Loot Tracker</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{background:#141210;color:#e6ddcd;font:16px system-ui;margin:0}
+
+header,main{max-width:1000px;margin:auto;padding:20px}
+
+h1,h2,h3{color:#dfbd80}
+
+h1{font-family:Georgia}
+
+nav{display:flex;flex-wrap:wrap;gap:8px}
+
+button,input,select{font:inherit;color:inherit;background:#29241e;border:1px solid #65543a;border-radius:8px;padding:10px}
+
+button{cursor:pointer}
+
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+
+.card{background:#201c18;border:1px solid #493c2b;border-radius:12px;padding:16px}
+
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+
+.green{color:#a7cf91}
+
+small{color:#b7a58a}
+
+progress{width:100%;accent-color:#b99a60}
+
+input[type=checkbox]{accent-color:#b99a60}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<small>DIABLO II: RESURRECTED · SINGLE PLAYER</small>
+
+<h1>D2R Loot Tracker</h1>
+
+<nav id="nav"></nav>
+
+</header>
+
+<main id="main"></main>
+
+<script>
+
+const runes="El Eld Tir Nef Eth Ith Tal Ral Ort Thul Amn Sol Shael Dol Hel Io Lum Ko Fal Lem Pul Um Mal Ist Gul Vex Ohm Lo Sur Ber Jah Cham Zod".split(" ");
+
+const words=[
+
+["Stealth","Tal Eth","2 socket body armor"],
+
+["Spirit","Tal Thul Ort Amn","4 socket sword or shield"],
+
+["Insight","Ral Tir Tal Sol","4 socket polearm, staff, bow or crossbow"],
+
+["Lore","Ort Sol","2 socket helm"],
+
+["Leaf","Tir Ral","2 socket staff"],
+
+["Rhyme","Shael Eth","2 socket shield"],
+
+["Smoke","Nef Lum","2 socket body armor"],
+
+["Ancient's Pledge","Ral Ort Tal","3 socket shield"],
+
+["Enigma","Jah Ith Ber","3 socket body armor"],
+
+["Infinity","Ber Mal Ber Ist","4 socket polearm or spear"],
+
+["Grief","Eth Tir Lo Mal Ral","5 socket sword or axe"],
+
+["Heart of the Oak","Ko Vex Pul Thul","4 socket staff or eligible mace"],
+
+["Call to Arms","Amn Ral Mal Ist Ohm","5 socket weapon"],
+
+["Mosaic","Mal Gul Amn","3 socket claw"],
+
+["Fortitude","El Sol Dol Lo","4 socket weapon or body armor"],
+
+["Dream","Io Jah Pul","3 socket helm or shield"],
+
+["Faith","Ohm Jah Lem Eld","4 socket missile weapon"],
+
+["Phoenix","Vex Vex Lo Jah","4 socket weapon or shield"],
+
+["Beast","Ber Tir Um Mal Lum","5 socket axe, scepter or hammer"],
+
+["Treachery","Shael Thul Lem","3 socket body armor"],
+
+["Obedience","Hel Ko Thul Eth Fal","5 socket polearm or spear"],
+
+["Death","Hel El Vex Ort Gul","5 socket sword or axe"],
+
+["Chains of Honor","Dol Um Ber Ist","4 socket body armor"],
+
+["Crescent Moon","Shael Um Tir","3 socket axe, sword or polearm"],
+
+["Flickering Flame","Nef Pul Vex","3 socket helm"],
+
+["Hustle","Shael Ko Eld","3 socket weapon or body armor"],
+
+["Bulwark","Shael Io Sol","3 socket helm"],
+
+["Metamorphosis","Io Cham Fal","3 socket helm"]
+
+];
+
+const builds=[
+
+["Amazon","Javazon","Titan's Revenge|Griffon's Eye|Enigma|Spirit|Razortail"],
+
+["Amazon","Bowazon","Faith|Fortitude|Andariel's Visage|Razortail|War Traveler"],
+
+["Assassin","Mosaic","Mosaic|Enigma|Griffon's Eye|Arachnid Mesh"],
+
+["Assassin","Trapsin","Crescent Moon|Enigma|Griffon's Eye|Spirit"],
+
+["Barbarian","Whirlwind","Grief|Fortitude|Arreat's Face|Gore Rider"],
+
+["Barbarian","Frenzy","Grief|Death|Arreat's Face|Fortitude"],
+
+["Barbarian","Berserk","Grief|Enigma|Harlequin Crest|War Traveler"],
+
+["Druid","Wind","Heart of the Oak|Enigma|Jalal's Mane|Spirit"],
+
+["Druid","Fire","Heart of the Oak|Flickering Flame|Enigma|Phoenix"],
+
+["Druid","Fury","Death|Metamorphosis|Fortitude|Gore Rider"],
+
+["Necromancer","Summoner","Beast|Enigma|Harlequin Crest|Homunculus"],
+
+["Necromancer","Poison Nova","Death's Web|Enigma|Trang-Oul's Claws|Arachnid Mesh"],
+
+["Necromancer","Bone Spear","White|Enigma|Harlequin Crest|Spirit"],
+
+["Paladin","Hammerdin","Heart of the Oak|Enigma|Harlequin Crest|Spirit|Arachnid Mesh"],
+
+["Paladin","Smiter","Grief|Guillaume's Face|Herald of Zakarum|Dracul's Grasp"],
+
+["Paladin","Fist of the Heavens","Heart of the Oak|Enigma|Harlequin Crest|Spirit"],
+
+["Sorceress","Blizzard","Death's Fathom|Nightwing's Veil|Ormus' Robes|Spirit"],
+
+["Sorceress","Lightning","Griffon's Eye|Eschuta's Temper|Chains of Honor|Spirit"],
+
+["Sorceress","Nova","Infinity|Griffon's Eye|Skin of the Vipermagi|Arachnid Mesh"],
+
+["Sorceress","Fireball","Flickering Flame|Eschuta's Temper|Phoenix|Skin of the Vipermagi"]
+
+];
+
+let state={r:{},owned:{},wish:{}};
+
+try{
+
+state=JSON.parse(localStorage.getItem("d2r-v1"))||state;
+
+}catch(e){}
+
+const tabs=["Dashboard","Character Builds","Item Collection","Rune Inventory","Runewords","Wishlist","Settings"];
+
+const items=[...new Set(builds.flatMap(b=>b[2].split("|")).concat(words.map(w=>w[0])))].sort();
+
+let tab="Dashboard",cls="All",mode="All";
+
+function save(){
+
+try{localStorage.setItem("d2r-v1",JSON.stringify(state))}
+
+catch(e){alert("Local storage unavailable")}
+
+}
+
+function change(r,n){
+
+state.r[r]=Math.max(0,(state.r[r]||0)+n);
+
+save();render();
+
+}
+
+function toggle(t,i){
+
+state[t][i]=!state[t][i];
+
+save();render();
+
+}
+
+function missing(w){
+
+let a={};
+
+w[1].split(" ").forEach(r=>a[r]=(a[r]||0)+1);
+
+return Object.keys(a).filter(r=>a[r]>(state.r[r]||0)).map(r=>(a[r]-(state.r[r]||0))+" × "+r);
+
+}
+
+function card(s){
+
+return '<div class="card">'+s+'</div>';
+
+}
+
+function item(i){
+
+let n=items.indexOf(i);
+
+return `<div class="line"><label>
+
+<input type="checkbox" ${state.owned[i]?"checked":""}
+
+onchange="toggle('owned',items[${n}])"> ${i}</label>
+
+<button onclick="toggle('wish',items[${n}])">${state.wish[i]?"★":"☆"}</button></div>`;
+
+}
+
+function go(t){
+
+tab=t;mode="All";render();
+
+}
+
+function render(){
+
+document.getElementById("nav").innerHTML=tabs.map(t=>`<button onclick="go('${t}')">${t}</button>`).join("");
+
+let h=`<h2>${tab}</h2>`,a=[];
+
+if(tab==="Dashboard"){
+
+a=[
+
+card(`<h3>Item Collection</h3><h1>${items.filter(i=>state.owned[i]).length}/${items.length}</h1>`),
+
+card(`<h3>Total Runes</h3><h1>${runes.reduce((n,r)=>n+(state.r[r]||0),0)}</h1>`),
+
+card(`<h3>Runewords Ready</h3><h1>${words.filter(w=>!missing(w).length).length}</h1><small>Rune requirements only</small>`),
+
+card(`<h3>Character Builds</h3><h1>${builds.length}</h1>`)
+
+];
+
+}
+
+if(tab==="Character Builds"){
+
+h+=`<p>Suggested core gear targets.</p><select onchange="cls=this.value;render()">${["All",...new Set(builds.map(b=>b[0]))].map(c=>`<option ${cls===c?"selected":""}>${c}</option>`).join("")}</select>`;
+
+a=builds.filter(b=>cls==="All"||b[0]===cls).map(b=>{
+
+let it=b[2].split("|"),n=it.filter(i=>state.owned[i]).length;
+
+return card(`<small>${b[0]}</small><h3>${b[1]}</h3><progress value="${n}" max="${it.length}"></progress><small>${n}/${it.length} targets</small>${it.map(item).join("")}<details><summary>Mercenary targets</summary>${["Insight","Treachery","Andariel's Visage"].map(item).join("")}</details>`);
+
+});
+
+}
+
+if(tab==="Rune Inventory"){
+
+a=runes.map((r,i)=>card(`<small>Rune ${i+1}</small><h3>${r}</h3><div class="line"><button onclick="change('${r}',-1)">−</button><strong>${state.r[r]||0}</strong><button onclick="change('${r}',1)">+</button></div>`));
+
+}
+
+if(tab==="Runewords"){
+
+h+=`<p>A suitable base and compatible game version are also required.</p><select onchange="mode=this.value;render()">${["All","Runes ready","Missing runes"].map(x=>`<option ${mode===x?"selected":""}>${x}</option>`).join("")}</select>`;
+
+a=words.filter(w=>mode==="All"||(mode==="Runes ready"?!missing(w).length:missing(w).length)).map(w=>card(`<h3>${w[0]}</h3><p>${w[1]}</p><small>${w[2]}</small><p class="${missing(w).length?"":"green"}">${missing(w).length?"Missing: "+missing(w).join(", "):"All runes available"}</p>${item(w[0])}`));
+
+}
+
+if(tab==="Item Collection"||tab==="Wishlist"){
+
+a=items.filter(i=>tab!=="Wishlist"||state.wish[i]).map(i=>card(item(i)));
+
+}
+
+if(tab==="Settings"){
+
+a=[card(`<h3>Backup & Transfer</h3><p>Data is saved locally. Cloud sync is not connected.</p><button onclick="backup()">Export JSON</button><p><input type="file" accept=".json" onchange="restore(this)"></p>`)];
+
+}
+
+document.getElementById("main").innerHTML=h+`<section>${a.join("")||"<p>No entries.</p>"}</section>`;
+
+}
+
+function backup(){
+
+let a=document.createElement("a");
+
+a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
+
+a.download="d2r-backup.json";a.click();
+
+}
+
+async function restore(x){
+
+try{
+
+let s=JSON.parse(await x.files[0].text());
+
+if(!s.r||!s.owned||!s.wish)throw Error();
+
+if(confirm("Replace current collection?")){
+
+state=s;save();render();
+
+}
+
+}catch(e){alert("Invalid backup")}
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
